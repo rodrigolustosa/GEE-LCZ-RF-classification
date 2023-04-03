@@ -43,12 +43,6 @@ var training_areas = ee.FeatureCollection([
   ee.Feature(TA.LCZ_F,  {'class': 16}),
   ee.Feature(TA.LCZ_G,  {'class': 17})
 ]);
-// var sentinel_filter = 
-//     ee.Geometry.Polygon(
-//         [[[-46.91910789852024, -23.458440413258725],
-//           [-46.91910789852024, -23.629660107039008],
-//           [-46.62659691219211, -23.629660107039008],
-//           [-46.62659691219211, -23.458440413258725]]]);
 // --------------------------------------------------------------------------------
 
 // FILTERS ------------------------------------------------------------------------
@@ -60,7 +54,6 @@ var l8_image = l8//.filterBounds(roi)
   .first();
 //select only sentinel features in roi
 s2 = s2.filterBounds(roi);
-// s2 = s2.filterBounds(sentinel_filter);
 //select sentinel image of interest
 var s2_day = s2.filterDate('2019-05-22','2019-05-23');
 var s2_image = s2_day.mosaic();
