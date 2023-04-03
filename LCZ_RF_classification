@@ -9,7 +9,9 @@ Writing date : 3 Apr 2023
 
 // MODULES DECLARATION -----------------------------------------------------------
 //Training areas
-var TA = require('users/rodrigolustosa/randomforest_LCZ_classification/:LCZ_training_areas');
+var TA      = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:LCZ_training_areas');
+//Region of interest
+var region = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:region_of_interest');
 // --------------------------------------------------------------------------------
 
 // LOADS --------------------------------------------------------------------------
@@ -17,8 +19,25 @@ var TA = require('users/rodrigolustosa/randomforest_LCZ_classification/:LCZ_trai
 var l8 = ee.ImageCollection("LANDSAT/LC08/C02/T1_L2");
 //Load Sentinel Collection
 var s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED");
+//Region of interest
+var roi = region.RMSP;
 // --------------------------------------------------------------------------------
 
 // FILTERS ------------------------------------------------------------------------
+// only images in region of interest
+s2 = s2.filterBounds(roi);
+// select images of interest
+var s2_day = s2.filterDate('2019-05-22','2019-05-23');
+// --------------------------------------------------------------------------------
 
+
+// CONPUTATIONS -------------------------------------------------------------------
+var s2_image = s2_day.mosaic().multiply(0.0001);
+// --------------------------------------------------------------------------------
+
+// PLOTS --------------------------------------------------------------------------
+//Layers to the map
+Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3});
+//RMSP contour
+Map.addLayer(roi,{},'RMSP contour',false);
 // --------------------------------------------------------------------------------
