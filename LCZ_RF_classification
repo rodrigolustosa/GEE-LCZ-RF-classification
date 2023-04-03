@@ -7,3 +7,18 @@ T. areas by  : Bruno Bertoni, Rodrigo Lustosa and Thaís Andrade da Silva
 Writing date : 3 Apr 2023
 */
 
+// MODULES DECLARATION -----------------------------------------------------------
+//Training areas
+var TA = require('users/rodrigolustosa/randomforest_LCZ_classification/:LCZ_training_areas');
+// --------------------------------------------------------------------------------
+
+// LOADS --------------------------------------------------------------------------
+//Load Landsat Collection
+var l8 = ee.ImageCollection("LANDSAT/LC08/C02/T1_L2");
+//Load Sentinel Collection
+var s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED");
+// --------------------------------------------------------------------------------
+
+// FILTERS ------------------------------------------------------------------------
+
+// --------------------------------------------------------------------------------
