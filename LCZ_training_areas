@@ -1232,3 +1232,63 @@ print('E:',   LCZ_E.geometries().map(compute_area));
 print('F:',   LCZ_F.geometries().map(compute_area));
 print('G:',   LCZ_G.geometries().map(compute_area));
 // --------------------------------------------------------------------------------
+
+
+// MODULES DECLARATION -----------------------------------------------------------
+//Region of interest
+var region = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:region_of_interest');
+// --------------------------------------------------------------------------------
+
+// LOADS --------------------------------------------------------------------------
+//load Landsat Collection
+var l8 = ee.ImageCollection("LANDSAT/LC08/C02/T1_L2");
+//load Sentinel Collection
+var s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED");
+//region of interest
+var roi = region.RMSP;
+// Define final resolution
+var final_resolution = 100;
+//sentinel bands of interest
+var bands = ['B2', 'B3', 'B4'];
+// --------------------------------------------------------------------------------
+
+// FILTERS ------------------------------------------------------------------------
+//select landsat image of interest
+var l8_image = l8//.filterBounds(roi)
+  .filterMetadata('TARGET_WRS_PATH','equals',219)
+  .filterMetadata('TARGET_WRS_ROW', 'equals',76)
+  .filterMetadata('CLOUD_COVER','less_than',2)
+  .first();
+//select only sentinel features in roi
+s2 = s2.filterBounds(roi);
+//select sentinel image of interest
+var s2_day = s2.filterDate('2019-05-22','2019-05-23');
+var s2_image = s2_day.mosaic();
+// --------------------------------------------------------------------------------
+
+// CONPUTATIONS -------------------------------------------------------------------
+//correct data scale
+var s2_image = s2_image.multiply(0.0001);
+//get landsat projection
+var projection = l8_image.projection();
+//reduce sentinel resolution to match final_resolution
+var s2_image_r = s2_image.select(bands)
+  .setDefaultProjection(projection)
+  .reduceResolution({
+    reducer: ee.Reducer.mean(),
+    maxPixels: 65536 // Número máximo de pixels na imagem reduzida
+})
+  .reproject({
+    crs: projection,
+    scale: final_resolution
+});
+// --------------------------------------------------------------------------------
+
+// PLOTS --------------------------------------------------------------------------
+//Sentinel image
+Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',false);
+//Sentinel image
+Map.addLayer(s2_image_r,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image final res.',false);
+//RMSP contour
+Map.addLayer(roi,{},'RMSP contour',false);
+// --------------------------------------------------------------------------------
