@@ -93,14 +93,20 @@ var LCZ = s2_image_r.classify(modelo_rf);
 // --------------------------------------------------------------------------------
 
 // PLOTS --------------------------------------------------------------------------
-// print(s2_day);
-// print(l8_image);
+print(s2_day);
+print(l8_image);
 //Landsat image
 Map.addLayer(l8_image.multiply(0.0000275).add(-0.2),
   {bands:['SR_B4','SR_B3','SR_B2'],min:0,max:0.3},'Landsat image',false);
 //Sentinel image
-Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',false);
-//Local Climate Zones classified with Random Forest
+Map.addLayer(s2_image,  {bands:['B4','B3','B2'],min:0,max:0.3},
+  'Sentinel image',false);
+Map.addLayer(s2_image_r,{bands:['B4_mean','B3_mean','B2_mean'],min:0,max:0.3},
+  'Sentinel image mean',false);
+//bands
+Map.addLayer(s2_image_r,  {bands:['B4_stdDev','B3_stdDev','B2_stdDev'],min:0,max:0.3},
+  'Sentinel image Std Dev',false);
+//LCZ
 Map.addLayer(LCZ, {min: 1, max: 17, palette: 
   ["#8c0000","#d10000","#ff0000","#bf4d00","#ff6600","#ff9955","#faee05",
       "#bcbcbc","#ffccaa","#555555","#006a00","#00aa00","#648525","#b9db79",
