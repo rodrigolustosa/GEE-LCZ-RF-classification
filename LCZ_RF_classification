@@ -81,7 +81,8 @@ var s2_image_r = s2_image.select(bands)
 var training_data = s2_image_r.sampleRegions({
   collection: training_areas,
   properties: ['class'],
-  scale: final_resolution
+  scale: final_resolution,
+  geometries: true
 });
 //train Random Forest
 var modelo_rf = ee.Classifier.smileRandomForest(10).train({
@@ -92,15 +93,11 @@ var modelo_rf = ee.Classifier.smileRandomForest(10).train({
 var LCZ = s2_image_r.classify(modelo_rf);
 // Get a confusion matrix representing resubstitution accuracy.
 var trainAccuracy = modelo_rf.confusionMatrix();
-print('Resubstitution error matrix: ', trainAccuracy);
-print('Training overall accuracy: ', trainAccuracy.accuracy());
 // test Random Forest
 var test_data = training_data;
 var validated = test_data.classify(modelo_rf);
 // Get a confusion matrix representing expected accuracy.
 var testAccuracy = validated.errorMatrix('class', 'classification');
-print('Validation error matrix: ', testAccuracy);
-print('Validation overall accuracy: ', testAccuracy.accuracy());
 // --------------------------------------------------------------------------------
 
 // PLOTS --------------------------------------------------------------------------
@@ -108,6 +105,11 @@ print('Validation overall accuracy: ', testAccuracy.accuracy());
 // print(training_data);
 // print(s2_day);
 // print(l8_image);
+//accuracy
+print('Resubstitution error matrix: ', trainAccuracy);
+print('Training overall accuracy: ', trainAccuracy.accuracy());
+print('Validation error matrix: ', testAccuracy);
+print('Validation overall accuracy: ', testAccuracy.accuracy());
 //Landsat image
 Map.addLayer(l8_image.multiply(0.0000275).add(-0.2),
   {bands:['SR_B4','SR_B3','SR_B2'],min:0,max:0.3},'Landsat image',false);
