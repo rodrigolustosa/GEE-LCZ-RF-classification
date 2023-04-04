@@ -12,6 +12,8 @@ Writing date : 3 Apr 2023
 var TA     = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:LCZ_training_areas');
 //Region of interest
 var region = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:region_of_interest');
+//remove plots made inside modules
+Map.clear();
 // --------------------------------------------------------------------------------
 
 // LOADS --------------------------------------------------------------------------
