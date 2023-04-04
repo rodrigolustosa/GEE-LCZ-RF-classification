@@ -81,7 +81,7 @@ var s2_image_r = s2_image.select(bands)
 var training_data = s2_image_r.sampleRegions({
   collection: training_areas,
   properties: ['class'],
-  scale: 30
+  scale: final_resolution
 });
 //train Random Forest
 var modelo_rf = ee.Classifier.smileRandomForest(10).train({
@@ -93,8 +93,10 @@ var LCZ = s2_image_r.classify(modelo_rf);
 // --------------------------------------------------------------------------------
 
 // PLOTS --------------------------------------------------------------------------
-print(s2_day);
-print(l8_image);
+// objects information
+// print(training_data);
+// print(s2_day);
+// print(l8_image);
 //Landsat image
 Map.addLayer(l8_image.multiply(0.0000275).add(-0.2),
   {bands:['SR_B4','SR_B3','SR_B2'],min:0,max:0.3},'Landsat image',false);
@@ -116,5 +118,5 @@ Map.addLayer(roi,{},'RMSP contour',false);
 // LCZ training areas
 Map.addLayer(training_areas.map(function(f) {
     return f.set({'style': {fillColor: f.get("fill"),
-    }})}).style({styleProperty: "style"}));
+    }})}).style({styleProperty: "style"}),{},'TA');
 // --------------------------------------------------------------------------------
