@@ -1188,42 +1188,47 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry.MultiPolygon(
            [-45.9307519001114, -23.5778294728945],
            [-45.9420354726972, -23.5745634518249]]]]);
 /***** End of imports. If edited, may not auto-convert in the playground. *****/
-exports.LCZ_1 = LCZ_1;
-exports.LCZ_2 = LCZ_2;
-exports.LCZ_3 = LCZ_3;
-exports.LCZ_4 = LCZ_4;
-exports.LCZ_5 = LCZ_5;
-exports.LCZ_6 = LCZ_6;
-exports.LCZ_8 = LCZ_8;
-exports.LCZ_9 = LCZ_9;
+// EXPORTS ------------------------------------------------------------------------
+exports.LCZ_1  = LCZ_1;
+exports.LCZ_2  = LCZ_2;
+exports.LCZ_3  = LCZ_3;
+exports.LCZ_4  = LCZ_4;
+exports.LCZ_5  = LCZ_5;
+exports.LCZ_6  = LCZ_6;
+exports.LCZ_8  = LCZ_8;
+exports.LCZ_9  = LCZ_9;
 exports.LCZ_10 = LCZ_10;
-exports.LCZ_A = LCZ_A;
-exports.LCZ_B = LCZ_B;
-exports.LCZ_D = LCZ_D;
-exports.LCZ_E = LCZ_E;
-exports.LCZ_F = LCZ_F;
-exports.LCZ_G = LCZ_G;
+exports.LCZ_A  = LCZ_A;
+exports.LCZ_B  = LCZ_B;
+exports.LCZ_D  = LCZ_D;
+exports.LCZ_E  = LCZ_E;
+exports.LCZ_F  = LCZ_F;
+exports.LCZ_G  = LCZ_G;
+// --------------------------------------------------------------------------------
 
-
+// FUNCTIONS ----------------------------------------------------------------------
 // compute the area of each geometry in the MultiGeometry
 var compute_area = function(geometry) {
   return ee.Geometry(geometry).area().divide(1000000);
 };
+// --------------------------------------------------------------------------------
 
+// PLOTS --------------------------------------------------------------------------
 // print the areas
 print('Areas (km2). Best to be > 0.04:');
-print('1:',  LCZ_1.geometries().map(compute_area));
-print('2:',  LCZ_2.geometries().map(compute_area));
-print('3:',  LCZ_3.geometries().map(compute_area));
-print('4:',  LCZ_4.geometries().map(compute_area));
-print('5:',  LCZ_5.geometries().map(compute_area));
-print('6:',  LCZ_6.geometries().map(compute_area));
-print('8:',  LCZ_8.geometries().map(compute_area));
-print('9:',  LCZ_9.geometries().map(compute_area));
+print('1:',   LCZ_1.geometries().map(compute_area));
+print('2:',   LCZ_2.geometries().map(compute_area));
+print('3:',   LCZ_3.geometries().map(compute_area));
+print('4:',   LCZ_4.geometries().map(compute_area));
+print('5:',   LCZ_5.geometries().map(compute_area));
+print('6:',   LCZ_6.geometries().map(compute_area));
+print('8:',   LCZ_8.geometries().map(compute_area));
+print('9:',   LCZ_9.geometries().map(compute_area));
 print('10:', LCZ_10.geometries().map(compute_area));
-print('A:',  LCZ_A.geometries().map(compute_area));
-print('B:',  LCZ_B.geometries().map(compute_area));
-print('D:',  LCZ_D.geometries().map(compute_area));
-print('E:',  LCZ_E.geometries().map(compute_area));
-print('F:',  LCZ_F.geometries().map(compute_area));
-print('G:',  LCZ_G.geometries().map(compute_area));
+print('A:',   LCZ_A.geometries().map(compute_area));
+print('B:',   LCZ_B.geometries().map(compute_area));
+print('D:',   LCZ_D.geometries().map(compute_area));
+print('E:',   LCZ_E.geometries().map(compute_area));
+print('F:',   LCZ_F.geometries().map(compute_area));
+print('G:',   LCZ_G.geometries().map(compute_area));
+// --------------------------------------------------------------------------------
