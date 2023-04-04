@@ -81,8 +81,7 @@ var s2_image_r = s2_image.select(bands)
 var training_data = s2_image_r.sampleRegions({
   collection: training_areas,
   properties: ['class'],
-  scale: final_resolution,
-  geometries: true
+  scale: final_resolution
 });
 //train Random Forest
 var modelo_rf = ee.Classifier.smileRandomForest(10).train({
