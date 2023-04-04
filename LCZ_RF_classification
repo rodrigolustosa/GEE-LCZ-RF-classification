@@ -78,25 +78,33 @@ var s2_image_r = s2_image.select(bands)
     scale: final_resolution
 });
 //sample training data
-var training_data = s2_image_r.sampleRegions({
+var all_data = s2_image_r.sampleRegions({
   collection: training_areas,
   properties: ['class'],
   scale: final_resolution
-});
-//train Random Forest
-var modelo_rf = ee.Classifier.smileRandomForest(10).train({
+}).randomColumn('random');
+var training_data = all_data.filterMetadata('random','less_than',0.7);
+//train validation Random Forest
+var modelo_rf_val = ee.Classifier.smileRandomForest(10).train({
   features: training_data,
-  classProperty: 'class'
+  classProperty: 'class',
+  inputProperties: s2_image_r.bandNames()
+});
+// Get a confusion matrix representing resubstitution accuracy.
+var trainAccuracy = modelo_rf_val.confusionMatrix();
+// test Random Forest
+var test_data = all_data.filterMetadata('random','greater_than',0.7);
+var validated = test_data.classify(modelo_rf_val);
+// Get a confusion matrix representing expected accuracy.
+var testAccuracy = validated.errorMatrix('class', 'classification');
+//train final Random Forest
+var modelo_rf = ee.Classifier.smileRandomForest(10).train({
+  features: all_data,
+  classProperty: 'class',
+  inputProperties: s2_image_r.bandNames()
 });
 //classify image
 var LCZ = s2_image_r.classify(modelo_rf);
-// Get a confusion matrix representing resubstitution accuracy.
-var trainAccuracy = modelo_rf.confusionMatrix();
-// test Random Forest
-var test_data = training_data;
-var validated = test_data.classify(modelo_rf);
-// Get a confusion matrix representing expected accuracy.
-var testAccuracy = validated.errorMatrix('class', 'classification');
 // --------------------------------------------------------------------------------
 
 // PLOTS --------------------------------------------------------------------------
