@@ -1203,3 +1203,27 @@ exports.LCZ_D = LCZ_D;
 exports.LCZ_E = LCZ_E;
 exports.LCZ_F = LCZ_F;
 exports.LCZ_G = LCZ_G;
+
+
+// compute the area of each geometry in the MultiGeometry
+var compute_area = function(geometry) {
+  return ee.Geometry(geometry).area().divide(1000000);
+};
+
+// print the areas
+print('Areas (km2). Best to be > 0.04:');
+print('1:',  LCZ_1.geometries().map(compute_area));
+print('2:',  LCZ_2.geometries().map(compute_area));
+print('3:',  LCZ_3.geometries().map(compute_area));
+print('4:',  LCZ_4.geometries().map(compute_area));
+print('5:',  LCZ_5.geometries().map(compute_area));
+print('6:',  LCZ_6.geometries().map(compute_area));
+print('8:',  LCZ_8.geometries().map(compute_area));
+print('9:',  LCZ_9.geometries().map(compute_area));
+print('10:', LCZ_10.geometries().map(compute_area));
+print('A:',  LCZ_A.geometries().map(compute_area));
+print('B:',  LCZ_B.geometries().map(compute_area));
+print('D:',  LCZ_D.geometries().map(compute_area));
+print('E:',  LCZ_E.geometries().map(compute_area));
+print('F:',  LCZ_F.geometries().map(compute_area));
+print('G:',  LCZ_G.geometries().map(compute_area));
