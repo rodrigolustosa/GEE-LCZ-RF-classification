@@ -191,10 +191,10 @@ var bootstrapSamples = //ee.ImageCollection(
       var aux = ee.ImageCollection(ee.Image(1))
         .randomColumn('bootstrap', i).first().get('bootstrap');
       return trainingData.set('bootstrap', aux);
-    })
+    });
 //)
 // .map(applyBootstrap);
-print(bootstrapSamples)
+// print(bootstrapSamples);
 // Classificar imagem de teste com os modelos bootstrap
 var testImage = s2_image_r;
 // var classifiedImage = bootstrapSamples
@@ -214,6 +214,7 @@ var testImage = s2_image_r;
 // print(all_data);
 // print(s2_day);
 // print(l8_image);
+print(modelo_rf_val)
 //accuracy
 print('Resubstitution error matrix: ', trainAccuracy);
 print('Training overall accuracy: ', trainAccuracy.accuracy());
