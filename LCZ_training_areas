@@ -1189,7 +1189,7 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry.MultiPolygon(
            [-45.9420354726972, -23.5745634518249]]]]);
 /***** End of imports. If edited, may not auto-convert in the playground. *****/
 // EXPORTS ------------------------------------------------------------------------
-exports.training_areas = ee.FeatureCollection([
+var training_areas = ee.FeatureCollection([
   ee.Feature(LCZ_1,  {'fill': "#8c0000",'class': 1}),
   ee.Feature(LCZ_2,  {'fill': "#d10000",'class': 2}),
   ee.Feature(LCZ_3,  {'fill': "#ff0000",'class': 3}),
@@ -1206,6 +1206,14 @@ exports.training_areas = ee.FeatureCollection([
   ee.Feature(LCZ_F,  {'fill': "#fbf7ae",'class': 16}),
   ee.Feature(LCZ_G,  {'fill': "#6a6aff",'class': 17})
 ]);
+// for modules
+exports.training_areas = training_areas;
+// to Asset
+Export.table.toAsset({
+  collection: training_areas,
+  description:'TA_LCZ_RMSP_v001',
+  assetId: 'LCZ/TA_LCZ_RMSP_v001',
+});
 // --------------------------------------------------------------------------------
 
 // FUNCTIONS ----------------------------------------------------------------------
