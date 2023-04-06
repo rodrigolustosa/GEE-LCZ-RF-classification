@@ -28,7 +28,8 @@ var final_resolution = 100;
 //sentinel bands of interest
 var bands = ['B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B11', 'B12'];
 //load training areas
-var training_areas = TA.training_areas;
+// var training_areas = TA.training_areas;
+var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v001');
 // --------------------------------------------------------------------------------
 
 // FILTERS ------------------------------------------------------------------------
