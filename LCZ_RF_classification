@@ -227,14 +227,14 @@ var modelo_rf = ee.Classifier.smileRandomForest(10).train({
 });
 //classify image
 var LCZ = s2_image_r.classify(modelo_rf);
-//compute pixel uncertainty
+//compute pixel probability
 var LCZprobability = ee.Image(
   ee.List([modelo_rf_val_1,modelo_rf_val_2,modelo_rf_val_3,
   modelo_rf_val_4,modelo_rf_val_5,modelo_rf_val_6,
   modelo_rf_val_7,modelo_rf_val_8,modelo_rf_val_9])
   .iterate(function(model, previous){
     var LCZ_bootstrap = s2_image_r.classify(model);
-    return ee.Image(previous).add(LCZ.eq(LCZ_bootstrap)).divide(9).multiply(100);
+    return ee.Image(previous).add(LCZ.eq(LCZ_bootstrap).divide(9).multiply(100));
   },ee.Image(0)));
 // --------------------------------------------------------------------------------
 
@@ -243,7 +243,6 @@ var LCZprobability = ee.Image(
 // map no training_areas, para cada feature, pegar a geometry, separar em geometrias
 // individuais, mapear split_geom para transforma-las em features, fazer feature Col.
 // com elas, 
-// AINDA FALTA
 // para cada classe, usar .randomColumn('random') em uma FC auxiliar, obter lista e 
 // percentil de 70%, e repetir o numero de vezes do nbootstraps (nbst). salvar uma lista com
 // nbst elementos de 0s e 1s de acordo caso random seja maior ou menor que p70.
@@ -257,6 +256,8 @@ var LCZprobability = ee.Image(
 // depois, limitar ate um numero maximo de pontos por indice (pensar melhor).
 // calcular imagem LCZ final para cada bootstrap, e verificar em cada pixel quantas
 // taxa de vezes que LCZ foi igual LCZ escolhida (prob de acerto)
+// AINDA FALTA
+// adicionar bandas que ajudem na classificacao
 
 
 
