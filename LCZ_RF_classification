@@ -113,7 +113,7 @@ var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
 //sample all data (train and test)
 var all_data = s2_image_r.sampleRegions({
   collection: training_areas_flatten,
-  // properties: ['class','b1','area_id'],
+  // properties: ['class','area_id','b1','b2','b3','b4','b5','b6','b7','b8','b9'],
   properties: ['class','b1','b2','b3','b4','b5','b6','b7','b8','b9'],
   scale: final_resolution
 });
@@ -134,8 +134,7 @@ var all_data = s2_image_r.sampleRegions({
 //   return ee.FeatureCollection(
 //     new_FC_pixel.filterMetadata('remove_pixels','not_greater_than',rmv_px_limit));
 // })).flatten();
-// sample training datas
-// var training_data = all_data.filterMetadata('b1','equals',1);
+//sample training datas
 var train_1 = all_data.filterMetadata('b1','equals',1);
 var train_2 = all_data.filterMetadata('b2','equals',1);
 var train_3 = all_data.filterMetadata('b3','equals',1);
@@ -164,10 +163,7 @@ var modelo_rf_val_8 = ee.Classifier.smileRandomForest(10).train(
   {features: train_8,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
 var modelo_rf_val_9 = ee.Classifier.smileRandomForest(10).train(
   {features: train_9,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-// // Get a confusion matrix representing resubstitution accuracy.
-// var trainAccuracy = modelo_rf_val_1.confusionMatrix();
-// test Random Forest
-// var test_data = all_data.filterMetadata('b1','equals',0);
+//test validation Random Forest
 var test_1 = all_data.filterMetadata('b1','equals',0);
 var test_2 = all_data.filterMetadata('b2','equals',0);
 var test_3 = all_data.filterMetadata('b3','equals',0);
@@ -186,7 +182,7 @@ var validated_6 = test_6.classify(modelo_rf_val_6);
 var validated_7 = test_7.classify(modelo_rf_val_7);
 var validated_8 = test_8.classify(modelo_rf_val_8);
 var validated_9 = test_9.classify(modelo_rf_val_9);
-// Get a confusion matrix representing expected accuracy.
+//get a confusion matrix representing expected accuracy.
 var testAccuracy_1 = validated_1.errorMatrix('class', 'classification');
 var testAccuracy_2 = validated_2.errorMatrix('class', 'classification');
 var testAccuracy_3 = validated_3.errorMatrix('class', 'classification');
@@ -196,23 +192,21 @@ var testAccuracy_6 = validated_6.errorMatrix('class', 'classification');
 var testAccuracy_7 = validated_7.errorMatrix('class', 'classification');
 var testAccuracy_8 = validated_8.errorMatrix('class', 'classification');
 var testAccuracy_9 = validated_9.errorMatrix('class', 'classification');
-// get mean confusion matrix
-print(testAccuracy_1.array().add(testAccuracy_2.array())
-.add(testAccuracy_3.array()).add(testAccuracy_4.array())
-.add(testAccuracy_5.array()).add(testAccuracy_6.array())
-.add(testAccuracy_7.array()).add(testAccuracy_8.array())
-.add(testAccuracy_9.array()).divide(9).round());
-// All overall acurracy
-var testAccuracy_all = ee.List(
+//get mean validation error matrix
+var testAccuracy_all = ee.ConfusionMatrix(
+  testAccuracy_1.array().add(testAccuracy_2.array())
+  .add(testAccuracy_3.array()).add(testAccuracy_4.array())
+  .add(testAccuracy_5.array()).add(testAccuracy_6.array())
+  .add(testAccuracy_7.array()).add(testAccuracy_8.array())
+  .add(testAccuracy_9.array()).divide(9).round().int());
+//all overall acurracy
+var testAccuracy_value_all = ee.List(
   [testAccuracy_1.accuracy(),testAccuracy_2.accuracy(),
    testAccuracy_3.accuracy(),testAccuracy_4.accuracy(),
    testAccuracy_5.accuracy(),testAccuracy_6.accuracy(),
    testAccuracy_7.accuracy(),testAccuracy_8.accuracy(),
    testAccuracy_9.accuracy()
 ]);
-
-// Mean f1 score
-// testAccuracy_1.fscore()
 //train final Random Forest (with all data)
 var modelo_rf = ee.Classifier.smileRandomForest(10).train({
   features: all_data,
@@ -221,6 +215,8 @@ var modelo_rf = ee.Classifier.smileRandomForest(10).train({
 });
 //classify image
 var LCZ = s2_image_r.classify(modelo_rf);
+//get a confusion matrix representing resubstitution accuracy.
+var trainAccuracy = modelo_rf.confusionMatrix();
 //compute pixel probability
 var LCZprobability = ee.Image(
   ee.List([modelo_rf_val_1,modelo_rf_val_2,modelo_rf_val_3,
@@ -232,89 +228,6 @@ var LCZprobability = ee.Image(
   },ee.Image(0)));
 // --------------------------------------------------------------------------------
 
-// TESTS --------------------------------------------------------------------------
-// COMPLETO
-// map no training_areas, para cada feature, pegar a geometry, separar em geometrias
-// individuais, mapear split_geom para transforma-las em features, fazer feature Col.
-// com elas, 
-// para cada classe, usar .randomColumn('random') em uma FC auxiliar, obter lista e 
-// percentil de 70%, e repetir o numero de vezes do nbootstraps (nbst). salvar uma lista com
-// nbst elementos de 0s e 1s de acordo caso random seja maior ou menor que p70.
-// alternativa: salvar cada elemento em uma nova propriedade (r1, r2, r3,..., rnbst)
-// percorrer lista com numero de boostraps, e para cada separar os elementos iguais a 0 dos 1
-// e executar o randomForest (conforme ja feito mais abaixo em train e test) treinando com 1 e
-// testando com 0. salvar acuracia e tentar salvar confusion matrix para fazer media final
-// pode ser necessario usar iterate para isso. 
-// no futuro: para limitar numero de pixels por geometria, fazer lista com numero de geometrias
-// percorrer lista (pensar melhor), filtrar geom correspondente e add indice da lista a ela
-// depois, limitar ate um numero maximo de pontos por indice (pensar melhor).
-// calcular imagem LCZ final para cada bootstrap, e verificar em cada pixel quantas
-// taxa de vezes que LCZ foi igual LCZ escolhida (prob de acerto)
-// AINDA FALTA
-// adicionar bandas que ajudem na classificacao
-
-
-
-// print([modelo_rf_val,modelo_rf_val,modelo_rf_val]);
-
-
-
-// // Importar dados de treinamento
-// var trainingData = all_data;
-
-// // Definir as bandas de entrada
-// var bands = s2_image_r.bandNames();
-
-// // Definir o número de amostras de bootstrap
-// var numBootstraps = 10;
-
-// // Definir a função de classificação (Random Forest)
-// var classifier = ee.Classifier.smileRandomForest(10);
-
-// // Função para aplicar bootstrap
-// var applyBootstrap = function(image) {
-//   var aux = ee.ImageCollection(ee.Image(1))
-//     .randomColumn('bootstrap', 0).first().get('bootstrap');
-//   var bootstrap = image.set('bootstrap', aux);
-//   var sampledData = bootstrap.sampleRegions({
-//     collection: trainingData,
-//     properties: ['class'],
-//     scale: 100,
-//     geometries: true
-//   });
-//   var trainedClassifier = classifier.train({
-//     features: sampledData,
-//     classProperty: 'class',
-//     inputProperties: bands
-//   });
-//   var classified = image.classify(trainedClassifier);
-//   return classified.set('bootstrap', bootstrap);
-// };
-
-// // Criar uma coleção de imagens bootstrap
-// var bootstrapSamples = //ee.ImageCollection(
-//   ee.List.sequence(0, numBootstraps - 1)
-//     .map(function(i) {
-//       var aux = ee.ImageCollection(ee.Image(1))
-//         .randomColumn('bootstrap', i).first().get('bootstrap');
-//       return trainingData.set('bootstrap', aux);
-//     });
-// //)
-// // .map(applyBootstrap);
-// // print(bootstrapSamples);
-// // Classificar imagem de teste com os modelos bootstrap
-// var testImage = s2_image_r;
-// // var classifiedImage = bootstrapSamples
-// //   .map(function(image) {
-// //     return image.classify(classifier);
-// //   })
-// //   .mode();
-
-// // Visualizar a imagem classificada
-// // print(classifiedImage)
-// // Map.addLayer(classifiedImage, {palette: ['red', 'green', 'blue']}, 'Classified Image');
-// --------------------------------------------------------------------------------
-
 // PLOTS --------------------------------------------------------------------------
 // objects information
 // print(training_data);
@@ -324,13 +237,13 @@ var LCZprobability = ee.Image(
 // print(l8_image);
 // print(modelo_rf_val);
 //accuracy
-// print('Resubstitution error matrix: ', trainAccuracy);
-// print('Training overall accuracy: ', trainAccuracy.accuracy());
-print('Validation error matrix 1: ', testAccuracy_1);
-print('Validation fscore 1: ', testAccuracy_1.fscore());
-// print('Validation overall accuracy 1: ', testAccuracy_1.accuracy());
-print('Validation overall accuracy all: ', testAccuracy_all);
-print('Mean validation overall accuracy: ', testAccuracy_all.reduce(ee.Reducer.mean()));
+print('Resubstitution error matrix: ', trainAccuracy);
+print('Training overall accuracy: ', trainAccuracy.accuracy());
+print('Mean validation error matrix: ', testAccuracy_all);
+// print('Mean validation overall accuracy: ', testAccuracy_all.accuracy());
+print('Mean validation overall accuracy: ', testAccuracy_value_all.reduce(ee.Reducer.mean()));
+print('All validation overall accuracy: ', testAccuracy_value_all);
+print('Mean validation fscore: ', testAccuracy_all.fscore());
 //Landsat image
 Map.addLayer(l8_image.multiply(0.0000275).add(-0.2),
   {bands:['SR_B4','SR_B3','SR_B2'],min:0,max:0.3},'Landsat image',false);
