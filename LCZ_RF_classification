@@ -101,12 +101,34 @@ var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
     // end of map
     return new_FC;
 })).flatten();
+// add geometry id to the properties
+var add_area_id = function(feature) {
+  return feature.set('area_id', ee.String(feature.id()));
+};
+training_areas_flatten = training_areas_flatten.map(add_area_id);
 //sample all data (train and test)
 var all_data = s2_image_r.sampleRegions({
   collection: training_areas_flatten,
-  properties: ['class','train'],
+  properties: ['class','train','area_id'],
   scale: final_resolution
 });
+// // limit area of each geometry to 1km^2 (TIME CONSUMING)
+// var pixels = training_areas_flatten.aggregate_array('area_id');
+// all_data = ee.FeatureCollection(pixels.map(function(pt){
+//   var pixels_limit = ee.Number(100); // 1km^2 if pixel of 100x100m
+//   // all_data with pixels of just one geometry
+//   var FC_pixel = all_data.filterMetadata('area_id','equals',pt);
+//   var n = FC_pixel.size();
+//   var quantile_limit = pixels_limit.divide(n).multiply(100);
+//   var percentile_limit = quantile_limit.gte(100).multiply(100)
+//   .add(quantile_limit.lt(100).multiply(quantile_limit));
+//   var new_FC_pixel = FC_pixel.randomColumn('remove_pixels');
+//   var rmv_px_limit = new_FC_pixel.aggregate_array('remove_pixels')
+//       .reduce(ee.Reducer.percentile([percentile_limit]));
+//   // return percentile
+//   return ee.FeatureCollection(
+//     new_FC_pixel.filterMetadata('remove_pixels','not_greater_than',rmv_px_limit));
+// })).flatten();
 // sample training data
 var training_data = all_data.filterMetadata('train','equals',1);
 //train validation Random Forest
@@ -152,68 +174,76 @@ var LCZ = s2_image_r.classify(modelo_rf);
 // calcular imagem LCZ final para cada bootstrap, e verificar em cada pixel quantas
 // taxa de vezes que LCZ foi igual LCZ escolhida (prob de acerto)
 
-// Importar dados de treinamento
-var trainingData = all_data;
 
-// Definir as bandas de entrada
-var bands = s2_image_r.bandNames();
 
-// Definir o número de amostras de bootstrap
-var numBootstraps = 10;
+// print([modelo_rf_val,modelo_rf_val,modelo_rf_val]);
 
-// Definir a função de classificação (Random Forest)
-var classifier = ee.Classifier.smileRandomForest(10);
 
-// Função para aplicar bootstrap
-var applyBootstrap = function(image) {
-  var aux = ee.ImageCollection(ee.Image(1))
-    .randomColumn('bootstrap', 0).first().get('bootstrap');
-  var bootstrap = image.set('bootstrap', aux);
-  var sampledData = bootstrap.sampleRegions({
-    collection: trainingData,
-    properties: ['class'],
-    scale: 100,
-    geometries: true
-  });
-  var trainedClassifier = classifier.train({
-    features: sampledData,
-    classProperty: 'class',
-    inputProperties: bands
-  });
-  var classified = image.classify(trainedClassifier);
-  return classified.set('bootstrap', bootstrap);
-};
 
-// Criar uma coleção de imagens bootstrap
-var bootstrapSamples = //ee.ImageCollection(
-  ee.List.sequence(0, numBootstraps - 1)
-    .map(function(i) {
-      var aux = ee.ImageCollection(ee.Image(1))
-        .randomColumn('bootstrap', i).first().get('bootstrap');
-      return trainingData.set('bootstrap', aux);
-    })
-//)
-// .map(applyBootstrap);
-print(bootstrapSamples)
-// Classificar imagem de teste com os modelos bootstrap
-var testImage = s2_image_r;
-// var classifiedImage = bootstrapSamples
-//   .map(function(image) {
-//     return image.classify(classifier);
-//   })
-//   .mode();
+// // Importar dados de treinamento
+// var trainingData = all_data;
 
-// Visualizar a imagem classificada
-// print(classifiedImage)
-// Map.addLayer(classifiedImage, {palette: ['red', 'green', 'blue']}, 'Classified Image');
+// // Definir as bandas de entrada
+// var bands = s2_image_r.bandNames();
+
+// // Definir o número de amostras de bootstrap
+// var numBootstraps = 10;
+
+// // Definir a função de classificação (Random Forest)
+// var classifier = ee.Classifier.smileRandomForest(10);
+
+// // Função para aplicar bootstrap
+// var applyBootstrap = function(image) {
+//   var aux = ee.ImageCollection(ee.Image(1))
+//     .randomColumn('bootstrap', 0).first().get('bootstrap');
+//   var bootstrap = image.set('bootstrap', aux);
+//   var sampledData = bootstrap.sampleRegions({
+//     collection: trainingData,
+//     properties: ['class'],
+//     scale: 100,
+//     geometries: true
+//   });
+//   var trainedClassifier = classifier.train({
+//     features: sampledData,
+//     classProperty: 'class',
+//     inputProperties: bands
+//   });
+//   var classified = image.classify(trainedClassifier);
+//   return classified.set('bootstrap', bootstrap);
+// };
+
+// // Criar uma coleção de imagens bootstrap
+// var bootstrapSamples = //ee.ImageCollection(
+//   ee.List.sequence(0, numBootstraps - 1)
+//     .map(function(i) {
+//       var aux = ee.ImageCollection(ee.Image(1))
+//         .randomColumn('bootstrap', i).first().get('bootstrap');
+//       return trainingData.set('bootstrap', aux);
+//     });
+// //)
+// // .map(applyBootstrap);
+// // print(bootstrapSamples);
+// // Classificar imagem de teste com os modelos bootstrap
+// var testImage = s2_image_r;
+// // var classifiedImage = bootstrapSamples
+// //   .map(function(image) {
+// //     return image.classify(classifier);
+// //   })
+// //   .mode();
+
+// // Visualizar a imagem classificada
+// // print(classifiedImage)
+// // Map.addLayer(classifiedImage, {palette: ['red', 'green', 'blue']}, 'Classified Image');
 // --------------------------------------------------------------------------------
 
 // PLOTS --------------------------------------------------------------------------
 // objects information
 // print(training_data);
+// print(training_areas_flatten);
 // print(all_data);
 // print(s2_day);
 // print(l8_image);
+// print(modelo_rf_val);
 //accuracy
 print('Resubstitution error matrix: ', trainAccuracy);
 print('Training overall accuracy: ', trainAccuracy.accuracy());
