@@ -196,7 +196,13 @@ var testAccuracy_6 = validated_6.errorMatrix('class', 'classification');
 var testAccuracy_7 = validated_7.errorMatrix('class', 'classification');
 var testAccuracy_8 = validated_8.errorMatrix('class', 'classification');
 var testAccuracy_9 = validated_9.errorMatrix('class', 'classification');
-// Mean overall acurracy
+// get mean confusion matrix
+print(testAccuracy_1.array().add(testAccuracy_2.array())
+.add(testAccuracy_3.array()).add(testAccuracy_4.array())
+.add(testAccuracy_5.array()).add(testAccuracy_6.array())
+.add(testAccuracy_7.array()).add(testAccuracy_8.array())
+.add(testAccuracy_9.array()).divide(9).round());
+// All overall acurracy
 var testAccuracy_all = ee.List(
   [testAccuracy_1.accuracy(),testAccuracy_2.accuracy(),
    testAccuracy_3.accuracy(),testAccuracy_4.accuracy(),
@@ -204,6 +210,9 @@ var testAccuracy_all = ee.List(
    testAccuracy_7.accuracy(),testAccuracy_8.accuracy(),
    testAccuracy_9.accuracy()
 ]);
+
+// Mean f1 score
+// testAccuracy_1.fscore()
 //train final Random Forest (with all data)
 var modelo_rf = ee.Classifier.smileRandomForest(10).train({
   features: all_data,
@@ -318,6 +327,7 @@ var LCZprobability = ee.Image(
 // print('Resubstitution error matrix: ', trainAccuracy);
 // print('Training overall accuracy: ', trainAccuracy.accuracy());
 print('Validation error matrix 1: ', testAccuracy_1);
+print('Validation fscore 1: ', testAccuracy_1.fscore());
 // print('Validation overall accuracy 1: ', testAccuracy_1.accuracy());
 print('Validation overall accuracy all: ', testAccuracy_all);
 print('Mean validation overall accuracy: ', testAccuracy_all.reduce(ee.Reducer.mean()));
