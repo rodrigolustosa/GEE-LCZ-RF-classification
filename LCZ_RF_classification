@@ -354,7 +354,10 @@ Map.addLayer(LCZ, {min: 1, max: 17, palette:
       "#000000","#fbf7ae","#6a6aff"]}, 'Local Climate Zones',false);
 Map.addLayer(LCZprobability, {}, 'LCZ probability',false);
 //RMSP contour
-Map.addLayer(roi,{},'RMSP contour',false);
+// Map.addLayer(roi,{},'RMSP contour',false);
+Map.addLayer(ee.FeatureCollection(
+  ee.Feature(roi).set({'style': {fillColor: '#00000000'}}))
+    .style({styleProperty: "style"}),{},'RMSP contour',false);
 // LCZ training areas
 Map.addLayer(training_areas.map(function(f) {
     return f.set({'style': {fillColor: f.get("fill"),
