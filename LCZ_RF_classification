@@ -227,6 +227,15 @@ var modelo_rf = ee.Classifier.smileRandomForest(10).train({
 });
 //classify image
 var LCZ = s2_image_r.classify(modelo_rf);
+//compute pixel uncertainty
+var LCZprobability = ee.Image(
+  ee.List([modelo_rf_val_1,modelo_rf_val_2,modelo_rf_val_3,
+  modelo_rf_val_4,modelo_rf_val_5,modelo_rf_val_6,
+  modelo_rf_val_7,modelo_rf_val_8,modelo_rf_val_9])
+  .iterate(function(model, previous){
+    var LCZ_bootstrap = s2_image_r.classify(model);
+    return ee.Image(previous).add(LCZ.eq(LCZ_bootstrap)).divide(9).multiply(100);
+  },ee.Image(0)));
 // --------------------------------------------------------------------------------
 
 // TESTS --------------------------------------------------------------------------
@@ -342,6 +351,7 @@ Map.addLayer(LCZ, {min: 1, max: 17, palette:
   ["#8c0000","#d10000","#ff0000","#bf4d00","#ff6600","#ff9955","#faee05",
       "#bcbcbc","#ffccaa","#555555","#006a00","#00aa00","#648525","#b9db79",
       "#000000","#fbf7ae","#6a6aff"]}, 'Local Climate Zones',false);
+Map.addLayer(LCZprobability, {}, 'LCZ probability',false);
 //RMSP contour
 Map.addLayer(roi,{},'RMSP contour',false);
 // LCZ training areas
