@@ -1211,7 +1211,7 @@ exports.training_areas = training_areas;
 // to Asset
 Export.table.toAsset({
   collection: training_areas,
-  description:'TA_LCZ_RMSP_v002 to Assets',
+  description:'TA_LCZ_RMSP_v002_to_Assets',
   assetId: 'LCZ/TA_LCZ_RMSP_v002',
 });
 // --------------------------------------------------------------------------------
