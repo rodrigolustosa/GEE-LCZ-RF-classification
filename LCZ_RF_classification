@@ -118,8 +118,9 @@ var all_data = s2_image_r.sampleRegions({
   scale: final_resolution
 });
 // // limit area of each geometry to 1km^2 (TIME CONSUMING)
+// all_data = all_data.randomColumn('remove_pixels');
 // var pixels = training_areas_flatten.aggregate_array('area_id');
-// all_data = ee.FeatureCollection(pixels.map(function(pt){
+// var info_pixels = ee.FeatureCollection(pixels.map(function(pt){
 //   var pixels_limit = ee.Number(100); // 1km^2 if pixel of 100x100m
 //   // all_data with pixels of just one geometry
 //   var FC_pixel = all_data.filterMetadata('area_id','equals',pt);
@@ -127,13 +128,19 @@ var all_data = s2_image_r.sampleRegions({
 //   var quantile_limit = pixels_limit.divide(n).multiply(100);
 //   var percentile_limit = quantile_limit.gte(100).multiply(100)
 //   .add(quantile_limit.lt(100).multiply(quantile_limit));
-//   var new_FC_pixel = FC_pixel.randomColumn('remove_pixels');
-//   var rmv_px_limit = new_FC_pixel.aggregate_array('remove_pixels')
+//   var rmv_px_limit = FC_pixel.aggregate_array('remove_pixels')
 //       .reduce(ee.Reducer.percentile([percentile_limit]));
 //   // return percentile
-//   return ee.FeatureCollection(
-//     new_FC_pixel.filterMetadata('remove_pixels','not_greater_than',rmv_px_limit));
-// })).flatten();
+//   return ee.Feature(null, {'area_id': pt, 'rmv_px_limit':rmv_px_limit});
+// }));
+// all_data = all_data.map(function(feature){
+//   var id = feature.get('area_id');
+//   var remove_pixels = ee.Number(feature.get('remove_pixels'));
+//   var rmv_px_limit = info_pixels
+//     .filterMetadata('area_id','equals',id).first().get('rmv_px_limit');
+//   var remove = remove_pixels.gt(rmv_px_limit);
+//   return feature.set('remove',remove);
+// }).filterMetadata('remove','equals',0);
 //sample training datas
 var train_1 = all_data.filterMetadata('b1','equals',1);
 var train_2 = all_data.filterMetadata('b2','equals',1);
