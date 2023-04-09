@@ -244,6 +244,7 @@ var LCZprobability = ee.Image(
 // print(l8_image);
 // print(modelo_rf);
 // print(modelo_rf.explain());
+// print(modelo_rf_val_1.explain());
 //accuracy
 print('Resubstitution error matrix: ', trainAccuracy);
 print('Training overall accuracy: ', trainAccuracy.accuracy());
@@ -257,12 +258,14 @@ Map.addLayer(l8_image.multiply(0.0000275).add(-0.2),
   {bands:['SR_B4','SR_B3','SR_B2'],min:0,max:0.3},'Landsat image',false);
 //Sentinel image
 Map.addLayer(s2_image,  {bands:['B4','B3','B2'],min:0,max:0.3},
-  'Sentinel image',false);
+  'Sentinel True Color',false);
+Map.addLayer(s2_image,  {bands:['B9'],min:0,max:0.3},
+  'Sentinel WV',false);
 Map.addLayer(s2_image_r,{bands:['B4_mean','B3_mean','B2_mean'],min:0,max:0.3},
-  'Sentinel image mean',false);
+  'Sentinel final res. True Color',false);
 //bands
 Map.addLayer(s2_image_r,  {bands:['B4_stdDev','B3_stdDev','B2_stdDev'],min:0,max:0.3},
-  'Sentinel image Std Dev',false);
+  'Sentinel final res. TC Std Dev',false);
 //LCZ
 Map.addLayer(LCZ, {min: 1, max: 17, palette: 
   ["#8c0000","#d10000","#ff0000","#bf4d00","#ff6600","#ff9955","#faee05",
