@@ -106,7 +106,7 @@ var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
     return new_FC;
 })).flatten();
 // // add geometry id to the properties
-// var add_train_ = function(feature) {
+// var add_area_id = function(feature) {
 //   return feature.set('area_id', ee.String(feature.id()));
 // };
 // training_areas_flatten = training_areas_flatten.map(add_area_id);
