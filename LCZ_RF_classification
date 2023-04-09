@@ -242,7 +242,8 @@ var LCZprobability = ee.Image(
 // print(all_data);
 // print(s2_day);
 // print(l8_image);
-// print(modelo_rf_val);
+// print(modelo_rf);
+// print(modelo_rf.explain());
 //accuracy
 print('Resubstitution error matrix: ', trainAccuracy);
 print('Training overall accuracy: ', trainAccuracy.accuracy());
