@@ -1,7 +1,0 @@
-/**** Start of imports. If edited, may not auto-convert in the playground. ****/
-var imageCollection = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED"),
-    geometry = /* color: #98ff00 */ee.Geometry.Point([-46.35960906050692, -23.498640376647852]);
-/***** End of imports. If edited, may not auto-convert in the playground. *****/
-var IC = imageCollection.filterBounds(geometry)
-print(IC)
-Map.addLayer(IC.first().multiply(0.0001),{bands:['B4','B3','B2'],min:0,max:0.3})
