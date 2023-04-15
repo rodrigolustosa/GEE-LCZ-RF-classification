@@ -25,8 +25,8 @@ var s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED");
 var roi = region.RMSP;
 // Define final resolution
 var final_resolution = 100;
-// Define number of trees
-var NoT = 10;
+// Define number of trees (improve accuracy but decreace computational efficiency)
+var NoT = 90;
 //sentinel bands of interest
 var bands = ['B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B11', 'B12'];
 //load training areas
