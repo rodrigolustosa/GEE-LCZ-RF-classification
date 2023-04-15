@@ -24,9 +24,9 @@ var s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED");
 //region of interest
 var roi = region.RMSP;
 // Define final resolution
-var final_resolution = 100;
+var final_resolution = 10;
 // Define number of trees
-var NoT = 10;
+var NoT = 200;
 //sentinel bands of interest
 var bands = ['B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B11', 'B12'];
 //load training areas
@@ -154,23 +154,23 @@ var train_7 = all_data.filterMetadata('b7','equals',1);
 var train_8 = all_data.filterMetadata('b8','equals',1);
 var train_9 = all_data.filterMetadata('b9','equals',1);
 //train validation Random Forest
-var modelo_rf_val_1 = ee.Classifier.smileRandomForest(NoT).train(
+var modelo_rf_val_1 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,1).train(
   {features: train_1,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_2 = ee.Classifier.smileRandomForest(NoT).train(
+var modelo_rf_val_2 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,2).train(
   {features: train_2,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_3 = ee.Classifier.smileRandomForest(NoT).train(
+var modelo_rf_val_3 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,3).train(
   {features: train_3,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_4 = ee.Classifier.smileRandomForest(NoT).train(
+var modelo_rf_val_4 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,4).train(
   {features: train_4,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_5 = ee.Classifier.smileRandomForest(NoT).train(
+var modelo_rf_val_5 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,5).train(
   {features: train_5,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_6 = ee.Classifier.smileRandomForest(NoT).train(
+var modelo_rf_val_6 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,6).train(
   {features: train_6,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_7 = ee.Classifier.smileRandomForest(NoT).train(
+var modelo_rf_val_7 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,7).train(
   {features: train_7,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_8 = ee.Classifier.smileRandomForest(NoT).train(
+var modelo_rf_val_8 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,8).train(
   {features: train_8,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_9 = ee.Classifier.smileRandomForest(NoT).train(
+var modelo_rf_val_9 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,9).train(
   {features: train_9,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
 //test validation Random Forest
 var test_1 = all_data.filterMetadata('b1','equals',0);
