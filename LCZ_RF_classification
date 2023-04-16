@@ -235,6 +235,7 @@ var LCZprobability = ee.Image(
     var LCZ_bootstrap = s2_image_r.classify(model);
     return ee.Image(previous).add(LCZ.eq(LCZ_bootstrap).divide(9).multiply(100));
   },ee.Image(0)));
+var LCZprobStatus = LCZprobability.gte(50).add(LCZprobability.gte(45));
 // --------------------------------------------------------------------------------
 
 // PLOTS --------------------------------------------------------------------------
@@ -274,6 +275,8 @@ Map.addLayer(LCZ, {min: 1, max: 17, palette:
       "#bcbcbc","#ffccaa","#555555","#006a00","#00aa00","#648525","#b9db79",
       "#000000","#fbf7ae","#6a6aff"]}, 'Local Climate Zones',false);
 Map.addLayer(LCZprobability, {}, 'LCZ probability',false);
+Map.addLayer(LCZprobStatus, {palette:['#cb565f','#c69157','#58c769']}, 
+  'LCZ prob. status',false);
 //RMSP contour
 // Map.addLayer(roi,{},'RMSP contour',false);
 Map.addLayer(ee.FeatureCollection(
