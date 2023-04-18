@@ -1,0 +1,38 @@
+// MODULES DECLARATION -----------------------------------------------------------
+//Region of interest
+var region = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:region_of_interest');
+// --------------------------------------------------------------------------------
+
+// LOADS --------------------------------------------------------------------------
+//load Landsat Collection
+var l8 = ee.ImageCollection("LANDSAT/LC08/C02/T1_L2");
+//region of interest
+var roi = region.RMSP;
+// number of landsat 8 images (to increase plot velocity)
+var n_l8 = 21;
+// --------------------------------------------------------------------------------
+
+// FILTERS ------------------------------------------------------------------------
+//select landsat 8 images of interest
+var l8 = l8
+  //.filterBounds(roi)
+  // .filterMetadata('CLOUD_COVER','less_than',2)
+  .filterMetadata('TARGET_WRS_PATH','equals',219)
+  .filterMetadata('TARGET_WRS_ROW', 'equals',76)
+  .filterDate('2019-01-01','2020-01-01');
+var l8_ids = l8.aggregate_array('LANDSAT_PRODUCT_ID');
+// --------------------------------------------------------------------------------
+
+// PLOTS --------------------------------------------------------------------------
+// plot image colection information
+print(l8);
+print(l8_ids);
+// plot images
+var imagesList = l8.toList(50);
+// for(var i = 0; i < l8_ids.length().getInfo(); i++){ // decrease velocity
+for(var i = 0; i < n_l8; i++){
+  var image = ee.Image(imagesList.get(i));
+  Map.addLayer(image.multiply(0.0000275).add(-0.2),
+    {bands:['SR_B4','SR_B3','SR_B2'],min:0,max:0.3},'l8_'+String(i),false);
+}
+// --------------------------------------------------------------------------------
