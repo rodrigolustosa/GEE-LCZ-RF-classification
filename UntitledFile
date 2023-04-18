@@ -1,0 +1,40 @@
+// MODULES DECLARATION -----------------------------------------------------------
+//Region of interest
+var region = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:region_of_interest');
+// --------------------------------------------------------------------------------
+
+// LOADS --------------------------------------------------------------------------
+//load Landsat Collection
+var s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED");
+//region of interest
+var roi = region.RMSP;
+// number of sentinel 2 images (to increase plot velocity)
+var n_s2 = 9;
+// --------------------------------------------------------------------------------
+
+// FILTERS ------------------------------------------------------------------------
+//select sentinel 2 images of interest
+var s2 = s2
+  .filterBounds(roi)
+  .filterDate('2019-05-22','2019-05-23');
+var s2_ids = s2.aggregate_array('GRANULE_ID');
+// --------------------------------------------------------------------------------
+
+// PLOTS --------------------------------------------------------------------------
+// plot image colection information
+print(s2);
+print(s2_ids);
+// plot images
+var imagesList = s2.toList(50);
+// for(var i = 0; i < s2_ids.length().getInfo(); i++){ // decrease velocity
+for(var i = 0; i < n_s2; i++){
+  var image = ee.Image(imagesList.get(i));
+  Map.addLayer(image.multiply(0.0001),
+    {bands:['B4','B3','B2'],min:0,max:0.3},'s2_'+String(i),false);
+}
+//RMSP contour
+// Map.addLayer(roi,{},'RMSP contour',false);
+Map.addLayer(ee.FeatureCollection(
+  ee.Feature(roi).set({'style': {fillColor: '#00000000'}}))
+    .style({styleProperty: "style"}),{},'RMSP contour',false);
+// --------------------------------------------------------------------------------
