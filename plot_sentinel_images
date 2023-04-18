@@ -9,28 +9,37 @@ var s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED");
 //region of interest
 var roi = region.RMSP;
 // number of sentinel 2 images (to increase plot velocity)
-var n_s2 = 9;
+var n_s2_day = 9;
 // --------------------------------------------------------------------------------
 
 // FILTERS ------------------------------------------------------------------------
 //select sentinel 2 images of interest
 var s2 = s2
-  .filterBounds(roi)
+  .filterDate('2019-01-01','2020-01-01')
+  .filterBounds(roi);
+var s2_day = s2
   .filterDate('2019-05-22','2019-05-23');
-var s2_ids = s2.aggregate_array('GRANULE_ID');
+
+var s2_ids     = s2.aggregate_array('GRANULE_ID');
+var s2_day_ids = s2_day.aggregate_array('GRANULE_ID');
 // --------------------------------------------------------------------------------
 
 // PLOTS --------------------------------------------------------------------------
 // plot image colection information
+print("Images in selected day:");
+print(s2_day);
+print(s2_day_ids);
+print("Images in selected period:");
 print(s2);
 print(s2_ids);
-// plot images
-var imagesList = s2.toList(50);
-// for(var i = 0; i < s2_ids.length().getInfo(); i++){ // decrease velocity
-for(var i = 0; i < n_s2; i++){
-  var image = ee.Image(imagesList.get(i));
+
+// plot images in a day
+var imagesListDay = s2_day.toList(50);
+for(var i = 0; i < n_s2_day; i++){
+  var image = ee.Image(imagesListDay.get(i));
   Map.addLayer(image.multiply(0.0001),
-    {bands:['B4','B3','B2'],min:0,max:0.3},'s2_'+String(i),false);
+    {bands:['B4','B3','B2'],min:0,max:0.3,opacity:0.5},
+    's2_day_'+String(i),false);
 }
 //RMSP contour
 // Map.addLayer(roi,{},'RMSP contour',false);
