@@ -16,10 +16,14 @@ var n_s2_day = 9;
 //select sentinel 2 images of interest
 var s2 = s2
   .filterDate('2019-01-01','2020-01-01')
-  .filterBounds(roi);
+  // filter by geometry
+  .filterBounds(roi)
+  // remove redundant images by selecting tiles
+  .filter(ee.Filter.inList('MGRS_TILE',
+    ['23KKP','23KKQ','23KLP','23KLQ','23KMP','23KMQ']));
 var s2_day = s2
   .filterDate('2019-05-22','2019-05-23');
-
+// get images IDs
 var s2_ids     = s2.aggregate_array('GRANULE_ID');
 var s2_day_ids = s2_day.aggregate_array('GRANULE_ID');
 // --------------------------------------------------------------------------------
