@@ -7,8 +7,8 @@ var geometry =
       }
     ] */
     ee.Geometry.Polygon(
-        [[[-47.09760924829222, -23.401380372935957],
-          [-47.09760924829222, -23.67961965248924],
+        [[[-46.89985534204222, -23.401380372935957],
+          [-46.89985534204222, -23.67961965248924],
           [-45.72431823266722, -23.67961965248924],
           [-45.72431823266722, -23.401380372935957]]], null, false);
 /***** End of imports. If edited, may not auto-convert in the playground. *****/
@@ -22,8 +22,10 @@ var region = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:region_of_
 var s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED");
 //region of interest
 var roi = region.RMSP;
+// number of sentinel 2 tiles (to increase plot velocity)
+var n_s2_day = 6;
 // number of sentinel 2 images (to increase plot velocity)
-var n_s2_day = 9;
+var n_s2_mosaic = 75;
 // --------------------------------------------------------------------------------
 
 // FILTERS ------------------------------------------------------------------------
@@ -39,27 +41,51 @@ var s2 = s2
 //select tiles from one day to improve filters
 var s2_day = s2
   .filterDate('2019-05-22','2019-05-23');
-// get images IDs
-var s2_ids     = s2.aggregate_array('GRANULE_ID');
-var s2_day_ids = s2_day.aggregate_array('GRANULE_ID');
+//mosaic by day
+var s2_mosaic = s2.filterMetadata('MGRS_TILE','equals','23KKP')
+  .map(function(image){
+    var date = ee.Date(image.get('system:time_start')); // date for filter
+    
+    var day_before = date.advance(-1,'day');
+    var day_after  = date.advance(1,'day');
+    return s2
+      .filterDate(day_before,day_after)
+      .mosaic()
+      .copyProperties(image,['GRANULE_ID','SPACECRAFT_NAME','system:time_start']);
+  });
+//get images IDs
+var s2_ids        = s2.aggregate_array('GRANULE_ID');
+var s2_day_ids    = s2_day.aggregate_array('GRANULE_ID');
+var s2_mosaic_ids = s2_mosaic.aggregate_array('GRANULE_ID');
 // --------------------------------------------------------------------------------
 
 // PLOTS --------------------------------------------------------------------------
 // plot image colection information
-print("Images in selected day:");
+print("Tiles in selected day:");
 print(s2_day);
 print(s2_day_ids);
-print("Images in selected period:");
+print("Tiles in selected period:");
 print(s2);
 print(s2_ids);
+print("Images in selected period:");
+print(s2_mosaic);
+print(s2_mosaic_ids);
 
-// plot images in a day
-var imagesListDay = s2_day.toList(50);
+// plot tiles in a day
+var tilesListDay = s2_day.toList(50);
 for(var i = 0; i < n_s2_day; i++){
-  var image = ee.Image(imagesListDay.get(i));
+  var image = ee.Image(tilesListDay.get(i));
   Map.addLayer(image.multiply(0.0001),
     {bands:['B4','B3','B2'],min:0,max:0.3,opacity:0.5},
     's2_day_'+String(i),false);
+}
+// plot images in period
+var imagesList = s2_mosaic.toList(80);
+for(var i = 0; i < n_s2_mosaic; i++){
+  var image = ee.Image(imagesList.get(i));
+  Map.addLayer(image.multiply(0.0001),
+    {bands:['B4','B3','B2'],min:0,max:0.3,opacity:1},
+    's2_'+String(i),false);
 }
 //RMSP contour
 // Map.addLayer(roi,{},'RMSP contour',false);
