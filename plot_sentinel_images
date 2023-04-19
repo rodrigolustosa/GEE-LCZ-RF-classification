@@ -1,3 +1,17 @@
+/**** Start of imports. If edited, may not auto-convert in the playground. ****/
+var geometry = 
+    /* color: #d63000 */
+    /* displayProperties: [
+      {
+        "type": "rectangle"
+      }
+    ] */
+    ee.Geometry.Polygon(
+        [[[-47.09760924829222, -23.401380372935957],
+          [-47.09760924829222, -23.67961965248924],
+          [-45.72431823266722, -23.67961965248924],
+          [-45.72431823266722, -23.401380372935957]]], null, false);
+/***** End of imports. If edited, may not auto-convert in the playground. *****/
 // MODULES DECLARATION -----------------------------------------------------------
 //Region of interest
 var region = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:region_of_interest');
@@ -17,10 +31,12 @@ var n_s2_day = 9;
 var s2 = s2
   .filterDate('2019-01-01','2020-01-01')
   // filter by geometry
-  .filterBounds(roi)
+  // .filterBounds(roi)
+  .filterBounds(geometry)
   // remove redundant images by selecting tiles
   .filter(ee.Filter.inList('MGRS_TILE',
     ['23KKP','23KKQ','23KLP','23KLQ','23KMP','23KMQ']));
+//select tiles from one day to improve filters
 var s2_day = s2
   .filterDate('2019-05-22','2019-05-23');
 // get images IDs
