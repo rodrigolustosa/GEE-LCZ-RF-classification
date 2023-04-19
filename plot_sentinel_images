@@ -1,6 +1,7 @@
 /**** Start of imports. If edited, may not auto-convert in the playground. ****/
 var geometry = 
     /* color: #d63000 */
+    /* shown: false */
     /* displayProperties: [
       {
         "type": "rectangle"
@@ -56,7 +57,7 @@ var s2_mosaic = s2.filterMetadata('MGRS_TILE','equals','23KKP')
       .copyProperties(image,['GRANULE_ID','SPACECRAFT_NAME','system:time_start']);
   });
 // select images to make final image
-var s2_mean = s2_mosaic
+var s2_final = s2_mosaic
   .filter(ee.Filter.inList('GRANULE_ID',
     [
       'L2A_T23KKP_A020441_20190522T131840',
@@ -65,7 +66,7 @@ var s2_mean = s2_mosaic
       'L2A_T23KKP_A021871_20190830T131243',
       'L2A_T23KKP_A022014_20190909T131509',
       'L2A_T23KKP_A013606_20191014T131244'
-    ])).mean();
+    ])).median();
 //get images IDs
 var s2_ids        = s2.aggregate_array('GRANULE_ID');
 var s2_day_ids    = s2_day.aggregate_array('GRANULE_ID');
@@ -101,7 +102,7 @@ for(var i = 0; i < n_s2_mosaic; i++){
     's2_'+String(i),false);
 }
 // plot final image
-Map.addLayer(s2_mean.multiply(0.0001),
+Map.addLayer(s2_final.multiply(0.0001),
     {bands:['B4','B3','B2'],min:0,max:0.3},
     'final sentinel image',false);
 //RMSP contour
