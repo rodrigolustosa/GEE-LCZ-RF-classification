@@ -23,6 +23,13 @@ var l8 = ee.ImageCollection("LANDSAT/LC08/C02/T1_L2");
 var s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED");
 //region of interest
 var roi = region.RMSP;
+//region to filter images (copied from plot_sentinel_images)
+var geometry = 
+    ee.Geometry.Polygon(
+        [[[-47.09760924829222, -23.401380372935957],
+          [-47.09760924829222, -23.67961965248924],
+          [-45.72431823266722, -23.67961965248924],
+          [-45.72431823266722, -23.401380372935957]]], null, false);
 // Define final resolution
 var final_resolution = 100;
 // Define number of trees (improve accuracy but decreace computational efficiency)
@@ -42,13 +49,39 @@ var l8_image = l8//.filterBounds(roi)
   .filterMetadata('CLOUD_COVER','less_than',2)
   .first();
 //select only sentinel features in roi
-s2 = s2.filterBounds(roi);
-//select sentinel image of interest
-var s2_day = s2.filterDate('2019-05-22','2019-05-23');
-var s2_image = s2_day.mosaic();
+s2 = s2
+  .filterDate('2019-01-01','2020-01-01')
+  // filter by geometry
+  // .filterBounds(roi)
+  .filterBounds(geometry)
+  // remove redundant images by selecting tiles
+  .filter(ee.Filter.inList('MGRS_TILE',
+    ['23KKP','23KKQ','23KLP','23KLQ','23KMP','23KMQ']));
 // --------------------------------------------------------------------------------
 
 // CONPUTATIONS -------------------------------------------------------------------
+//mosaic by day
+var s2_mosaic = s2
+  .filter(ee.Filter.inList('GRANULE_ID',
+    [
+      'L2A_T23KKP_A020441_20190522T131840',
+      'L2A_T23KKP_A011604_20190527T131251',
+      'L2A_T23KKP_A012033_20190626T131251',
+      'L2A_T23KKP_A021871_20190830T131243',
+      'L2A_T23KKP_A022014_20190909T131509',
+      'L2A_T23KKP_A013606_20191014T131244'
+    ]))
+  .map(function(image){
+    var date = ee.Date(image.get('system:time_start')); // date for filter
+    
+    var day_before = date.advance(-1,'day');
+    var day_after  = date.advance(1,'day');
+    return s2
+      .filterDate(day_before,day_after)
+      .mosaic()
+      .copyProperties(image,['GRANULE_ID','SPACECRAFT_NAME','system:time_start']);
+  });
+var s2_image = s2_mosaic.median();
 //correct data scale
 var s2_image = s2_image.multiply(0.0001);
 //get landsat projection
@@ -64,6 +97,7 @@ var s2_image_r = s2_image.select(bands)
     crs: projection,
     scale: final_resolution
 });
+  // .updateMask(ee.Image.constant(1).clip(ee.Geometry(region)).mask());
 // Get classes values
 var list_class = training_areas.aggregate_array('class');
 // split each multigeometry into individual geometries inside features
@@ -117,7 +151,8 @@ var all_data = s2_image_r.sampleRegions({
   collection: training_areas_flatten,
   // properties: ['class','area_id','b1','b2','b3','b4','b5','b6','b7','b8','b9'],
   properties: ['class','b1','b2','b3','b4','b5','b6','b7','b8','b9'],
-  scale: final_resolution
+  scale: final_resolution,
+  tileScale: 4
 });
 // // limit area of each geometry to 1km^2 (TIME CONSUMING)
 // all_data = all_data.randomColumn('remove_pixels');
@@ -274,7 +309,7 @@ Map.addLayer(LCZ, {min: 1, max: 17, palette:
   ["#8c0000","#d10000","#ff0000","#bf4d00","#ff6600","#ff9955","#faee05",
       "#bcbcbc","#ffccaa","#555555","#006a00","#00aa00","#648525","#b9db79",
       "#000000","#fbf7ae","#6a6aff"]}, 'Local Climate Zones',false);
-Map.addLayer(LCZprobability, {}, 'LCZ probability',false);
+Map.addLayer(LCZprobability, {min:0,max:100}, 'LCZ probability',false);
 Map.addLayer(LCZprobStatus, {palette:['#cb565f','#c69157','#58c769']}, 
   'LCZ prob. status',false);
 //RMSP contour
