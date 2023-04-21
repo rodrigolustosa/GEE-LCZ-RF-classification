@@ -2485,4 +2485,8 @@ Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',fa
 Map.addLayer(s2_image_r,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image final res.',false);
 //RMSP contour
 Map.addLayer(roi,{},'RMSP contour',false);
+// LCZ training areas
+Map.addLayer(training_areas.map(function(f) {
+    return f.set({'style': {fillColor: f.get("fill"),
+    }})}).style({styleProperty: "style"}),{},'TA',false);
 // --------------------------------------------------------------------------------
