@@ -2441,6 +2441,13 @@ var roi = region.RMSP;
 var final_resolution = 100;
 //sentinel bands of interest
 var bands = ['B2', 'B3', 'B4'];
+//region to filter images (copied from plot_sentinel_images)
+var geometry = 
+    ee.Geometry.Polygon(
+        [[[-47.09760924829222, -23.401380372935957],
+          [-47.09760924829222, -23.67961965248924],
+          [-45.72431823266722, -23.67961965248924],
+          [-45.72431823266722, -23.401380372935957]]], null, false);
 // --------------------------------------------------------------------------------
 
 // FILTERS ------------------------------------------------------------------------
@@ -2451,13 +2458,40 @@ var l8_image = l8//.filterBounds(roi)
   .filterMetadata('CLOUD_COVER','less_than',2)
   .first();
 //select only sentinel features in roi
-s2 = s2.filterBounds(roi);
-//select sentinel image of interest
-var s2_day = s2.filterDate('2019-05-22','2019-05-23');
-var s2_image = s2_day.mosaic();
+s2 = s2
+  .filterDate('2019-01-01','2020-01-01')
+  // filter by geometry
+  // .filterBounds(roi)
+  .filterBounds(geometry)
+  // remove redundant images by selecting tiles
+  .filter(ee.Filter.inList('MGRS_TILE',
+    ['23KKP','23KKQ','23KLP','23KLQ','23KMP','23KMQ']));
 // --------------------------------------------------------------------------------
 
 // CONPUTATIONS -------------------------------------------------------------------
+
+//mosaic by day
+var s2_mosaic = s2
+  .filter(ee.Filter.inList('GRANULE_ID',
+    [
+      'L2A_T23KKP_A020441_20190522T131840',
+      'L2A_T23KKP_A011604_20190527T131251',
+      'L2A_T23KKP_A012033_20190626T131251',
+      'L2A_T23KKP_A021871_20190830T131243',
+      'L2A_T23KKP_A022014_20190909T131509',
+      'L2A_T23KKP_A013606_20191014T131244'
+    ]))
+  .map(function(image){
+    var date = ee.Date(image.get('system:time_start')); // date for filter
+    
+    var day_before = date.advance(-1,'day');
+    var day_after  = date.advance(1,'day');
+    return s2
+      .filterDate(day_before,day_after)
+      .mosaic()
+      .copyProperties(image,['GRANULE_ID','SPACECRAFT_NAME','system:time_start']);
+  });
+var s2_image = s2_mosaic.median();
 //correct data scale
 var s2_image = s2_image.multiply(0.0001);
 //get landsat projection
@@ -2487,7 +2521,6 @@ Map.addLayer(training_areas.map(function(f) {
     return f.set({'style': {fillColor: f.get("fill"),
     }})}).style({styleProperty: "style"}),{},'TA',false);
 // --------------------------------------------------------------------------------
-
 
 // MAP FUNCTIONS ------------------------------------------------------------------
 // center map in a geometry
