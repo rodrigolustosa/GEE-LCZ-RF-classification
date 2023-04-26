@@ -2355,6 +2355,13 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry.MultiPolygon(
          [-46.51659667154645, -23.50398794641784],
          [-46.70531317854523, -23.456970377214212]]);
 /***** End of imports. If edited, may not auto-convert in the playground. *****/
+// USER INPUTS --------------------------------------------------------------------
+// center map in one geometry?
+var center_geometry = false; // true or false
+var center_LCZ_class = 3; 
+var center_geometry_number = 0; // from 0 to number of elements - 1
+// --------------------------------------------------------------------------------
+
 // EXPORTS ------------------------------------------------------------------------
 var training_areas = ee.FeatureCollection([
   ee.Feature(LCZ_1,    {'fill': "#8c0000",'class': 1}),
@@ -2398,25 +2405,25 @@ var compute_area = function(geometry) {
 // PLOTS --------------------------------------------------------------------------
 // print the areas
 print('Areas (km2). Best to be > 0.04:');
-print('1:',   LCZ_1.geometries().map(compute_area));
-print('2:',   LCZ_2.geometries().map(compute_area));
-print('3:',   LCZ_3.geometries().map(compute_area));
-print('4:',   LCZ_4.geometries().map(compute_area));
-print('5:',   LCZ_5.geometries().map(compute_area));
-print('6:',   LCZ_6.geometries().map(compute_area));
-// print('7:',   LCZ_7.geometries().map(compute_area));
-print('8:',   LCZ_8.geometries().map(compute_area));
-print('9:',   LCZ_9.geometries().map(compute_area));
-print('10:', LCZ_10.geometries().map(compute_area));
-print('A:',   LCZ_A.geometries().map(compute_area));
-print('B:',   LCZ_B.geometries().map(compute_area));
-// print('C:',   LCZ_C.geometries().map(compute_area));
-print('D:',   LCZ_D.geometries().map(compute_area));
-print('E:',   LCZ_E.geometries().map(compute_area));
-print('F:',   LCZ_F.geometries().map(compute_area));
-print('G:',   LCZ_G.geometries().map(compute_area));
+print('1:',             LCZ_1.geometries().map(compute_area));
+print('2:',             LCZ_2.geometries().map(compute_area));
+print('3:',             LCZ_3.geometries().map(compute_area));
+print('3 (type 2):', LCZ_3_t2.geometries().map(compute_area));
+print('4:',             LCZ_4.geometries().map(compute_area));
+print('5:',             LCZ_5.geometries().map(compute_area));
+print('6:',             LCZ_6.geometries().map(compute_area));
+// print('7:',             LCZ_7.geometries().map(compute_area));
+print('8:',             LCZ_8.geometries().map(compute_area));
+print('9:',             LCZ_9.geometries().map(compute_area));
+print('10:',           LCZ_10.geometries().map(compute_area));
+print('A:',             LCZ_A.geometries().map(compute_area));
+print('B:',             LCZ_B.geometries().map(compute_area));
+// print('C:',             LCZ_C.geometries().map(compute_area));
+print('D:',             LCZ_D.geometries().map(compute_area));
+print('E:',             LCZ_E.geometries().map(compute_area));
+print('F:',             LCZ_F.geometries().map(compute_area));
+print('G:',             LCZ_G.geometries().map(compute_area));
 // --------------------------------------------------------------------------------
-
 
 // MODULES DECLARATION -----------------------------------------------------------
 //Region of interest
@@ -2479,4 +2486,14 @@ Map.addLayer(roi,{},'RMSP contour',false);
 Map.addLayer(training_areas.map(function(f) {
     return f.set({'style': {fillColor: f.get("fill"),
     }})}).style({styleProperty: "style"}),{},'TA',false);
+// --------------------------------------------------------------------------------
+
+
+// MAP FUNCTIONS ------------------------------------------------------------------
+// center map in a geometry
+if (center_geometry === true){ // true or false
+  Map.centerObject(
+    ee.Geometry(training_areas.filterMetadata('class','equals',center_LCZ_class)
+      .geometry().geometries().get(center_geometry_number)));
+}
 // --------------------------------------------------------------------------------
