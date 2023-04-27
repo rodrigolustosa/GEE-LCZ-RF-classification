@@ -56,7 +56,7 @@ var s2_mosaic = s2.filterMetadata('MGRS_TILE','equals','23KKP')
       .mosaic()
       .copyProperties(image,['GRANULE_ID','SPACECRAFT_NAME','system:time_start']);
   });
-// select images to make final image
+// select images and bands to make final image
 var s2_final = s2_mosaic
   .filter(ee.Filter.inList('GRANULE_ID',
     [
@@ -66,11 +66,16 @@ var s2_final = s2_mosaic
       'L2A_T23KKP_A021871_20190830T131243',
       'L2A_T23KKP_A022014_20190909T131509',
       'L2A_T23KKP_A013606_20191014T131244'
-    ])).median();
+    ]))
+    .select(['B2',  'B3',   'B4', 'B5', 'B6', 'B7', 'B8', 'B8A', 'B9', 'B11', 'B12'],
+            ['Blue','Green','Red','RE1','RE2','RE3','NIR','RE4', 'WV','SWIR1','SWIR2'])
+    .median();
 //get images IDs
 var s2_ids        = s2.aggregate_array('GRANULE_ID');
 var s2_day_ids    = s2_day.aggregate_array('GRANULE_ID');
 var s2_mosaic_ids = s2_mosaic.aggregate_array('GRANULE_ID');
+//correct data scale
+s2_final = s2_final.multiply(0.0001);
 // --------------------------------------------------------------------------------
 
 // PLOTS --------------------------------------------------------------------------
@@ -84,6 +89,8 @@ print(s2_ids);
 print("Images in selected period:");
 print(s2_mosaic);
 print(s2_mosaic_ids);
+print("Final Image:");
+print(s2_final)
 
 // plot tiles in a day
 var tilesListDay = s2_day.toList(50);
