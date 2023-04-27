@@ -40,7 +40,18 @@ var s2 = s2
   .filter(ee.Filter.inList('MGRS_TILE',
     ['23KKP','23KKQ','23KLP','23KLQ','23KMP','23KMQ']))
   .select(['B2',  'B3',   'B4', 'B5', 'B6', 'B7', 'B8', 'B8A', 'B9', 'B11', 'B12'],
-          ['Blue','Green','Red','RE1','RE2','RE3','NIR','RE4', 'WV','SWIR1','SWIR2']);
+          ['Blue','Green','Red','RE1','RE2','RE3','NIR','RE4', 'WV','SWIR1','SWIR2'])
+  .map(function(image){
+    var NIR_20 = image.select('NIR')
+      .reduceResolution({reducer: ee.Reducer.mean()})
+      .reproject({crs: image.select('SWIR1').projection()})
+      .rename('NIR_20');
+    var Green_20 = image.select('Green')
+      .reduceResolution({reducer: ee.Reducer.mean()})
+      .reproject({crs: image.select('SWIR1').projection()})
+      .rename('Green_20');
+    return image.addBands(NIR_20).addBands(Green_20);
+  });
 //select tiles from one day to improve filters
 var s2_day = s2
   .filterDate('2019-05-22','2019-05-23');
@@ -74,9 +85,9 @@ var s2_final = s2_mosaic
 s2_final = s2_final.multiply(0.0001);
 //compute indexes
 s2_final = s2_final
-  .addBands(s2_final.normalizedDifference(['NIR'  ,'Red'  ]).rename('NDVI'))
-  .addBands(s2_final.normalizedDifference(['Green','SWIR1']).rename('MNDWI'))
-  .addBands(s2_final.normalizedDifference(['SWIR1','NIR'  ]).rename('NDBI'));
+  .addBands(s2_final.normalizedDifference(['NIR'     ,'Red'   ]).rename('NDVI'))
+  .addBands(s2_final.normalizedDifference(['Green_20','SWIR1' ]).rename('MNDWI'))
+  .addBands(s2_final.normalizedDifference(['SWIR1'   ,'NIR_20']).rename('NDBI'));
 //get images IDs
 var s2_ids        = s2.aggregate_array('GRANULE_ID');
 var s2_day_ids    = s2_day.aggregate_array('GRANULE_ID');
@@ -106,19 +117,21 @@ for(var i = 0; i < n_s2_day; i++){
     's2_day_'+String(i),false);
 }
 // plot images in period
-var imagesList = s2_mosaic.toList(80);
+/*var imagesList = s2_mosaic.toList(80);
 for(var i = 0; i < n_s2_mosaic; i++){
   var image = ee.Image(imagesList.get(i));
   Map.addLayer(image.multiply(0.0001),
     {bands:['Red','Green','Blue'],min:0,max:0.3,opacity:1},
     's2_'+String(i),false);
-}
+}*/
 // plot final image
 Map.addLayer(s2_final,
     {bands:['Red','Green','Blue'],min:0,max:0.3},
     'final sentinel image',false);
 Map.addLayer(s2_final.select('SWIR1'),{min:0,max:1},
     'final sentinel image SWIR1',false);
+Map.addLayer(s2_final.select('NIR_20'),{min:0,max:1},
+    'final sentinel image NIR2_20',false);
 Map.addLayer(s2_final.select('NDVI'),{min:-1,max:1},
     'final sentinel image NDVI',false);
 Map.addLayer(s2_final.select('MNDWI'),{min:-1,max:1},
