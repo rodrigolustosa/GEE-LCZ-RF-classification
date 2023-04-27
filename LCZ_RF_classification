@@ -35,7 +35,7 @@ var final_resolution = 100;
 // Define number of trees (improve accuracy but decreace computational efficiency)
 var NoT = 90;
 //sentinel bands of interest
-var bands = ['B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B11', 'B12'];
+// var bands = ['B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B11', 'B12'];
 //load training areas
 // var training_areas = TA.training_areas;
 var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v001');
@@ -54,12 +54,28 @@ s2 = s2
   // filter by geometry
   // .filterBounds(roi)
   .filterBounds(geometry)
-  // remove redundant images by selecting tiles
+  //remove redundant images by selecting tiles
   .filter(ee.Filter.inList('MGRS_TILE',
-    ['23KKP','23KKQ','23KLP','23KLQ','23KMP','23KMQ']));
+    ['23KKP','23KKQ','23KLP','23KLQ','23KMP','23KMQ']))
+  //select and rename bands
+  .select(['B2',  'B3',   'B4', 'B5', 'B6', 'B7', 'B8', 'B8A', 'B9', 'B11', 'B12'],
+          ['Blue','Green','Red','RE1','RE2','RE3','NIR','RE4', 'WV','SWIR1','SWIR2']);
 // --------------------------------------------------------------------------------
 
 // CONPUTATIONS -------------------------------------------------------------------
+//reduce resolution of some bands
+s2 = s2
+  .map(function(image){
+    var NIR_20 = image.select('NIR')
+      .reduceResolution({reducer: ee.Reducer.mean()})
+      .reproject({crs: image.select('SWIR1').projection()})
+      .rename('NIR_20');
+    var Green_20 = image.select('Green')
+      .reduceResolution({reducer: ee.Reducer.mean()})
+      .reproject({crs: image.select('SWIR1').projection()})
+      .rename('Green_20');
+    return image.addBands(NIR_20).addBands(Green_20);
+  });
 //mosaic by day
 var s2_mosaic = s2
   .filter(ee.Filter.inList('GRANULE_ID',
@@ -87,7 +103,7 @@ var s2_image = s2_image.multiply(0.0001);
 //get landsat projection
 var projection = l8_image.projection();
 //reduce sentinel resolution to match final_resolution
-var s2_image_r = s2_image.select(bands)
+var s2_image_r = s2_image//.select(bands)
   .setDefaultProjection(projection)
   .reduceResolution({
     reducer: ee.Reducer.mean().combine(ee.Reducer.stdDev(), '', true),
@@ -295,14 +311,14 @@ print('Mean validation fscore: ', testAccuracy_all.fscore());
 Map.addLayer(l8_image.multiply(0.0000275).add(-0.2),
   {bands:['SR_B4','SR_B3','SR_B2'],min:0,max:0.3},'Landsat image',false);
 //Sentinel image
-Map.addLayer(s2_image,  {bands:['B4','B3','B2'],min:0,max:0.3},
+Map.addLayer(s2_image,  {bands:['Red','Green','Blue'],min:0,max:0.3},
   'Sentinel True Color',false);
-Map.addLayer(s2_image,  {bands:['B9'],min:0,max:0.3},
+Map.addLayer(s2_image,  {bands:['WV'],min:0,max:0.3},
   'Sentinel WV',false);
-Map.addLayer(s2_image_r,{bands:['B4_mean','B3_mean','B2_mean'],min:0,max:0.3},
+Map.addLayer(s2_image_r,{bands:['Red_mean','Green_mean','Blue_mean'],min:0,max:0.3},
   'Sentinel final res. True Color',false);
 //bands
-Map.addLayer(s2_image_r,  {bands:['B4_stdDev','B3_stdDev','B2_stdDev'],min:0,max:0.3},
+Map.addLayer(s2_image_r,  {bands:['Red_stdDev','Green_stdDev','Blue_stdDev'],min:0,max:0.3},
   'Sentinel final res. TC Std Dev',false);
 //LCZ
 Map.addLayer(LCZ, {min: 1, max: 18, palette: 
