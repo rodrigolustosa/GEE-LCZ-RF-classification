@@ -99,7 +99,12 @@ var s2_mosaic = s2
   });
 var s2_image = s2_mosaic.median();
 //correct data scale
-var s2_image = s2_image.multiply(0.0001);
+s2_image = s2_image.multiply(0.0001);
+//compute indexes
+s2_image = s2_image
+  .addBands(s2_image.normalizedDifference(['NIR'     ,'Red'   ]).rename('NDVI'))
+  .addBands(s2_image.normalizedDifference(['Green_20','SWIR1' ]).rename('MNDWI'))
+  .addBands(s2_image.normalizedDifference(['SWIR1'   ,'NIR_20']).rename('NDBI'));
 //get landsat projection
 var projection = l8_image.projection();
 //reduce sentinel resolution to match final_resolution
