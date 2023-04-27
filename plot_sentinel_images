@@ -70,12 +70,17 @@ var s2_final = s2_mosaic
       'L2A_T23KKP_A013606_20191014T131244'
     ]))
     .median();
+//correct data scale
+s2_final = s2_final.multiply(0.0001);
+//compute indexes
+s2_final = s2_final
+  .addBands(s2_final.normalizedDifference(['NIR'  ,'Red'  ]).rename('NDVI'))
+  .addBands(s2_final.normalizedDifference(['Green','SWIR1']).rename('MNDWI'))
+  .addBands(s2_final.normalizedDifference(['SWIR1','NIR'  ]).rename('NDBI'));
 //get images IDs
 var s2_ids        = s2.aggregate_array('GRANULE_ID');
 var s2_day_ids    = s2_day.aggregate_array('GRANULE_ID');
 var s2_mosaic_ids = s2_mosaic.aggregate_array('GRANULE_ID');
-//correct data scale
-s2_final = s2_final.multiply(0.0001);
 // --------------------------------------------------------------------------------
 
 // PLOTS --------------------------------------------------------------------------
@@ -112,6 +117,14 @@ for(var i = 0; i < n_s2_mosaic; i++){
 Map.addLayer(s2_final,
     {bands:['Red','Green','Blue'],min:0,max:0.3},
     'final sentinel image',false);
+Map.addLayer(s2_final.select('SWIR1'),{min:0,max:1},
+    'final sentinel image SWIR1',false);
+Map.addLayer(s2_final.select('NDVI'),{min:-1,max:1},
+    'final sentinel image NDVI',false);
+Map.addLayer(s2_final.select('MNDWI'),{min:-1,max:1},
+    'final sentinel image MNDWI',false);
+Map.addLayer(s2_final.select('NDBI'),{min:-1,max:1},
+    'final sentinel image NDBI',false);
 //RMSP contour
 // Map.addLayer(roi,{},'RMSP contour',false);
 Map.addLayer(ee.FeatureCollection(
