@@ -299,10 +299,10 @@ var LCZprobStatus = LCZprobability.gte(50).add(LCZprobability.gte(45));
 
 // PLOTS --------------------------------------------------------------------------
 // objects information
-// print(training_data);
+// print(training_areas);
 // print(training_areas_flatten);
 // print(all_data);
-// print(s2_day);
+// print(s2_image);
 // print(l8_image);
 // print(modelo_rf);
 // print(modelo_rf.explain());
