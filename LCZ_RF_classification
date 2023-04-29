@@ -136,30 +136,51 @@ var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
     // split training areas into train (70%) and test (30%) and save as property
     new_FC = new_FC
     //generate 9 random numbers between 0 and 1 for each geometry
-    .randomColumn('r1').randomColumn('r2').randomColumn('r3')
-    .randomColumn('r4').randomColumn('r5').randomColumn('r6')
-    .randomColumn('r7').randomColumn('r8').randomColumn('r9');
+    .randomColumn('r1' ).randomColumn('r2' ).randomColumn('r3' )
+    .randomColumn('r4' ).randomColumn('r5' ).randomColumn('r6' )
+    .randomColumn('r7' ).randomColumn('r8' ).randomColumn('r9' )
+    .randomColumn('r10').randomColumn('r11').randomColumn('r12')
+    .randomColumn('r13').randomColumn('r14').randomColumn('r15')
+    .randomColumn('r16').randomColumn('r17').randomColumn('r18');
     //use random numbers to split data 
-    var p70_1 = new_FC.aggregate_array('r1').reduce(ee.Reducer.percentile([70]));
-    var p70_2 = new_FC.aggregate_array('r2').reduce(ee.Reducer.percentile([70]));
-    var p70_3 = new_FC.aggregate_array('r3').reduce(ee.Reducer.percentile([70]));
-    var p70_4 = new_FC.aggregate_array('r4').reduce(ee.Reducer.percentile([70]));
-    var p70_5 = new_FC.aggregate_array('r5').reduce(ee.Reducer.percentile([70]));
-    var p70_6 = new_FC.aggregate_array('r6').reduce(ee.Reducer.percentile([70]));
-    var p70_7 = new_FC.aggregate_array('r7').reduce(ee.Reducer.percentile([70]));
-    var p70_8 = new_FC.aggregate_array('r8').reduce(ee.Reducer.percentile([70]));
-    var p70_9 = new_FC.aggregate_array('r9').reduce(ee.Reducer.percentile([70]));
+    var p70_1  = new_FC.aggregate_array('r1' ).reduce(ee.Reducer.percentile([70]));
+    var p70_2  = new_FC.aggregate_array('r2' ).reduce(ee.Reducer.percentile([70]));
+    var p70_3  = new_FC.aggregate_array('r3' ).reduce(ee.Reducer.percentile([70]));
+    var p70_4  = new_FC.aggregate_array('r4' ).reduce(ee.Reducer.percentile([70]));
+    var p70_5  = new_FC.aggregate_array('r5' ).reduce(ee.Reducer.percentile([70]));
+    var p70_6  = new_FC.aggregate_array('r6' ).reduce(ee.Reducer.percentile([70]));
+    var p70_7  = new_FC.aggregate_array('r7' ).reduce(ee.Reducer.percentile([70]));
+    var p70_8  = new_FC.aggregate_array('r8' ).reduce(ee.Reducer.percentile([70]));
+    var p70_9  = new_FC.aggregate_array('r9' ).reduce(ee.Reducer.percentile([70]));
+    var p70_10 = new_FC.aggregate_array('r10').reduce(ee.Reducer.percentile([70]));
+    var p70_11 = new_FC.aggregate_array('r11').reduce(ee.Reducer.percentile([70]));
+    var p70_12 = new_FC.aggregate_array('r12').reduce(ee.Reducer.percentile([70]));
+    var p70_13 = new_FC.aggregate_array('r13').reduce(ee.Reducer.percentile([70]));
+    var p70_14 = new_FC.aggregate_array('r14').reduce(ee.Reducer.percentile([70]));
+    var p70_15 = new_FC.aggregate_array('r15').reduce(ee.Reducer.percentile([70]));
+    var p70_16 = new_FC.aggregate_array('r16').reduce(ee.Reducer.percentile([70]));
+    var p70_17 = new_FC.aggregate_array('r17').reduce(ee.Reducer.percentile([70]));
+    var p70_18 = new_FC.aggregate_array('r18').reduce(ee.Reducer.percentile([70]));
     new_FC = new_FC.map(function(feature){
       return feature
-      .set('CV1',ee.Number(feature.get('r1')).lt(ee.Number(p70_1)))
-      .set('CV2',ee.Number(feature.get('r2')).lt(ee.Number(p70_2)))
-      .set('CV3',ee.Number(feature.get('r3')).lt(ee.Number(p70_3)))
-      .set('CV4',ee.Number(feature.get('r4')).lt(ee.Number(p70_4)))
-      .set('CV5',ee.Number(feature.get('r5')).lt(ee.Number(p70_5)))
-      .set('CV6',ee.Number(feature.get('r6')).lt(ee.Number(p70_6)))
-      .set('CV7',ee.Number(feature.get('r7')).lt(ee.Number(p70_7)))
-      .set('CV8',ee.Number(feature.get('r8')).lt(ee.Number(p70_8)))
-      .set('CV9',ee.Number(feature.get('r9')).lt(ee.Number(p70_9)))
+      .set('CV1' ,ee.Number(feature.get('r1' )).lt(ee.Number(p70_1 )))
+      .set('CV2' ,ee.Number(feature.get('r2' )).lt(ee.Number(p70_2 )))
+      .set('CV3' ,ee.Number(feature.get('r3' )).lt(ee.Number(p70_3 )))
+      .set('CV4' ,ee.Number(feature.get('r4' )).lt(ee.Number(p70_4 )))
+      .set('CV5' ,ee.Number(feature.get('r5' )).lt(ee.Number(p70_5 )))
+      .set('CV6' ,ee.Number(feature.get('r6' )).lt(ee.Number(p70_6 )))
+      .set('CV7' ,ee.Number(feature.get('r7' )).lt(ee.Number(p70_7 )))
+      .set('CV8' ,ee.Number(feature.get('r8' )).lt(ee.Number(p70_8 )))
+      .set('CV9' ,ee.Number(feature.get('r9' )).lt(ee.Number(p70_9 )))
+      .set('CV10',ee.Number(feature.get('r10')).lt(ee.Number(p70_10)))
+      .set('CV11',ee.Number(feature.get('r11')).lt(ee.Number(p70_11)))
+      .set('CV12',ee.Number(feature.get('r12')).lt(ee.Number(p70_12)))
+      .set('CV13',ee.Number(feature.get('r13')).lt(ee.Number(p70_13)))
+      .set('CV14',ee.Number(feature.get('r14')).lt(ee.Number(p70_14)))
+      .set('CV15',ee.Number(feature.get('r15')).lt(ee.Number(p70_15)))
+      .set('CV16',ee.Number(feature.get('r16')).lt(ee.Number(p70_16)))
+      .set('CV17',ee.Number(feature.get('r17')).lt(ee.Number(p70_17)))
+      .set('CV18',ee.Number(feature.get('r18')).lt(ee.Number(p70_18)))
       ;
     });
     // end of map
@@ -173,8 +194,12 @@ var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
 //sample all data (train and test)
 var all_data = s2_image_r.sampleRegions({
   collection: training_areas_flatten,
-  // properties: ['class','area_id','CV1','CV2','CV3','CV4','CV5','CV6','CV7','CV8','CV9'],
-  properties: ['class','CV1','CV2','CV3','CV4','CV5','CV6','CV7','CV8','CV9'],
+  // properties: ['class','area_id',
+  //   'CV1' ,'CV2' ,'CV3' ,'CV4' ,'CV5' ,'CV6' ,'CV7' ,'CV8' ,'CV9' ,
+  //   'CV10','CV11','CV12','CV13','CV14','CV15','CV16','CV17','CV18'],
+  properties: ['class',
+    'CV1' ,'CV2' ,'CV3' ,'CV4' ,'CV5' ,'CV6' ,'CV7' ,'CV8' ,'CV9' ,
+    'CV10','CV11','CV12','CV13','CV14','CV15','CV16','CV17','CV18'],
   scale: final_resolution,
   tileScale: 4
 });
@@ -203,77 +228,140 @@ var all_data = s2_image_r.sampleRegions({
 //   return feature.set('remove',remove);
 // }).filterMetadata('remove','equals',0);
 //sample training datas
-var train_1 = all_data.filterMetadata('CV1','equals',1);
-var train_2 = all_data.filterMetadata('CV2','equals',1);
-var train_3 = all_data.filterMetadata('CV3','equals',1);
-var train_4 = all_data.filterMetadata('CV4','equals',1);
-var train_5 = all_data.filterMetadata('CV5','equals',1);
-var train_6 = all_data.filterMetadata('CV6','equals',1);
-var train_7 = all_data.filterMetadata('CV7','equals',1);
-var train_8 = all_data.filterMetadata('CV8','equals',1);
-var train_9 = all_data.filterMetadata('CV9','equals',1);
+var train_1  = all_data.filterMetadata('CV1' ,'equals',1);
+var train_2  = all_data.filterMetadata('CV2' ,'equals',1);
+var train_3  = all_data.filterMetadata('CV3' ,'equals',1);
+var train_4  = all_data.filterMetadata('CV4' ,'equals',1);
+var train_5  = all_data.filterMetadata('CV5' ,'equals',1);
+var train_6  = all_data.filterMetadata('CV6' ,'equals',1);
+var train_7  = all_data.filterMetadata('CV7' ,'equals',1);
+var train_8  = all_data.filterMetadata('CV8' ,'equals',1);
+var train_9  = all_data.filterMetadata('CV9' ,'equals',1);
+var train_10 = all_data.filterMetadata('CV10','equals',1);
+var train_11 = all_data.filterMetadata('CV11','equals',1);
+var train_12 = all_data.filterMetadata('CV12','equals',1);
+var train_13 = all_data.filterMetadata('CV13','equals',1);
+var train_14 = all_data.filterMetadata('CV14','equals',1);
+var train_15 = all_data.filterMetadata('CV15','equals',1);
+var train_16 = all_data.filterMetadata('CV16','equals',1);
+var train_17 = all_data.filterMetadata('CV17','equals',1);
+var train_18 = all_data.filterMetadata('CV18','equals',1);
 //train validation Random Forest
-var modelo_rf_val_1 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,1).train(
-  {features: train_1,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_2 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,2).train(
-  {features: train_2,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_3 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,3).train(
-  {features: train_3,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_4 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,4).train(
-  {features: train_4,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_5 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,5).train(
-  {features: train_5,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_6 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,6).train(
-  {features: train_6,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_7 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,7).train(
-  {features: train_7,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_8 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,8).train(
-  {features: train_8,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
-var modelo_rf_val_9 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,9).train(
-  {features: train_9,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_1  = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,1 ).train(
+  {features: train_1 ,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_2  = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,2 ).train(
+  {features: train_2 ,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_3  = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,3 ).train(
+  {features: train_3 ,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_4  = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,4 ).train(
+  {features: train_4 ,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_5  = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,5 ).train(
+  {features: train_5 ,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_6  = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,6 ).train(
+  {features: train_6 ,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_7  = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,7 ).train(
+  {features: train_7 ,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_8  = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,8 ).train(
+  {features: train_8 ,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_9  = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,9 ).train(
+  {features: train_9 ,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_10 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,10).train(
+  {features: train_10,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_11 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,11).train(
+  {features: train_11,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_12 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,12).train(
+  {features: train_12,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_13 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,13).train(
+  {features: train_13,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_14 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,14).train(
+  {features: train_14,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_15 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,15).train(
+  {features: train_15,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_16 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,16).train(
+  {features: train_16,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_17 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,17).train(
+  {features: train_17,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
+var modelo_rf_val_18 = ee.Classifier.smileRandomForest(NoT,null,1,0.5,null,18).train(
+  {features: train_18,classProperty: 'class',inputProperties:s2_image_r.bandNames()});
 //test validation Random Forest
-var test_1 = all_data.filterMetadata('CV1','equals',0);
-var test_2 = all_data.filterMetadata('CV2','equals',0);
-var test_3 = all_data.filterMetadata('CV3','equals',0);
-var test_4 = all_data.filterMetadata('CV4','equals',0);
-var test_5 = all_data.filterMetadata('CV5','equals',0);
-var test_6 = all_data.filterMetadata('CV6','equals',0);
-var test_7 = all_data.filterMetadata('CV7','equals',0);
-var test_8 = all_data.filterMetadata('CV8','equals',0);
-var test_9 = all_data.filterMetadata('CV9','equals',0);
-var validated_1 = test_1.classify(modelo_rf_val_1);
-var validated_2 = test_2.classify(modelo_rf_val_2);
-var validated_3 = test_3.classify(modelo_rf_val_3);
-var validated_4 = test_4.classify(modelo_rf_val_4);
-var validated_5 = test_5.classify(modelo_rf_val_5);
-var validated_6 = test_6.classify(modelo_rf_val_6);
-var validated_7 = test_7.classify(modelo_rf_val_7);
-var validated_8 = test_8.classify(modelo_rf_val_8);
-var validated_9 = test_9.classify(modelo_rf_val_9);
+var test_1  = all_data.filterMetadata('CV1' ,'equals',0);
+var test_2  = all_data.filterMetadata('CV2' ,'equals',0);
+var test_3  = all_data.filterMetadata('CV3' ,'equals',0);
+var test_4  = all_data.filterMetadata('CV4' ,'equals',0);
+var test_5  = all_data.filterMetadata('CV5' ,'equals',0);
+var test_6  = all_data.filterMetadata('CV6' ,'equals',0);
+var test_7  = all_data.filterMetadata('CV7' ,'equals',0);
+var test_8  = all_data.filterMetadata('CV8' ,'equals',0);
+var test_9  = all_data.filterMetadata('CV9' ,'equals',0);
+var test_10 = all_data.filterMetadata('CV10','equals',0);
+var test_11 = all_data.filterMetadata('CV11','equals',0);
+var test_12 = all_data.filterMetadata('CV12','equals',0);
+var test_13 = all_data.filterMetadata('CV13','equals',0);
+var test_14 = all_data.filterMetadata('CV14','equals',0);
+var test_15 = all_data.filterMetadata('CV15','equals',0);
+var test_16 = all_data.filterMetadata('CV16','equals',0);
+var test_17 = all_data.filterMetadata('CV17','equals',0);
+var test_18 = all_data.filterMetadata('CV18','equals',0);
+var validated_1  =  test_1.classify(modelo_rf_val_1 );
+var validated_2  =  test_2.classify(modelo_rf_val_2 );
+var validated_3  =  test_3.classify(modelo_rf_val_3 );
+var validated_4  =  test_4.classify(modelo_rf_val_4 );
+var validated_5  =  test_5.classify(modelo_rf_val_5 );
+var validated_6  =  test_6.classify(modelo_rf_val_6 );
+var validated_7  =  test_7.classify(modelo_rf_val_7 );
+var validated_8  =  test_8.classify(modelo_rf_val_8 );
+var validated_9  =  test_9.classify(modelo_rf_val_9 );
+var validated_10 = test_10.classify(modelo_rf_val_10);
+var validated_11 = test_11.classify(modelo_rf_val_11);
+var validated_12 = test_12.classify(modelo_rf_val_12);
+var validated_13 = test_13.classify(modelo_rf_val_13);
+var validated_14 = test_14.classify(modelo_rf_val_14);
+var validated_15 = test_15.classify(modelo_rf_val_15);
+var validated_16 = test_16.classify(modelo_rf_val_16);
+var validated_17 = test_17.classify(modelo_rf_val_17);
+var validated_18 = test_18.classify(modelo_rf_val_18);
 //get a confusion matrix representing expected accuracy.
-var testAccuracy_1 = validated_1.errorMatrix('class', 'classification');
-var testAccuracy_2 = validated_2.errorMatrix('class', 'classification');
-var testAccuracy_3 = validated_3.errorMatrix('class', 'classification');
-var testAccuracy_4 = validated_4.errorMatrix('class', 'classification');
-var testAccuracy_5 = validated_5.errorMatrix('class', 'classification');
-var testAccuracy_6 = validated_6.errorMatrix('class', 'classification');
-var testAccuracy_7 = validated_7.errorMatrix('class', 'classification');
-var testAccuracy_8 = validated_8.errorMatrix('class', 'classification');
-var testAccuracy_9 = validated_9.errorMatrix('class', 'classification');
+var testAccuracy_1  =  validated_1.errorMatrix('class', 'classification');
+var testAccuracy_2  =  validated_2.errorMatrix('class', 'classification');
+var testAccuracy_3  =  validated_3.errorMatrix('class', 'classification');
+var testAccuracy_4  =  validated_4.errorMatrix('class', 'classification');
+var testAccuracy_5  =  validated_5.errorMatrix('class', 'classification');
+var testAccuracy_6  =  validated_6.errorMatrix('class', 'classification');
+var testAccuracy_7  =  validated_7.errorMatrix('class', 'classification');
+var testAccuracy_8  =  validated_8.errorMatrix('class', 'classification');
+var testAccuracy_9  =  validated_9.errorMatrix('class', 'classification');
+var testAccuracy_10 = validated_10.errorMatrix('class', 'classification');
+var testAccuracy_11 = validated_11.errorMatrix('class', 'classification');
+var testAccuracy_12 = validated_12.errorMatrix('class', 'classification');
+var testAccuracy_13 = validated_13.errorMatrix('class', 'classification');
+var testAccuracy_14 = validated_14.errorMatrix('class', 'classification');
+var testAccuracy_15 = validated_15.errorMatrix('class', 'classification');
+var testAccuracy_16 = validated_16.errorMatrix('class', 'classification');
+var testAccuracy_17 = validated_17.errorMatrix('class', 'classification');
+var testAccuracy_18 = validated_18.errorMatrix('class', 'classification');
 //get mean validation error matrix
 var testAccuracy_all = ee.ConfusionMatrix(
   testAccuracy_1.array().add(testAccuracy_2.array())
-  .add(testAccuracy_3.array()).add(testAccuracy_4.array())
-  .add(testAccuracy_5.array()).add(testAccuracy_6.array())
-  .add(testAccuracy_7.array()).add(testAccuracy_8.array())
-  .add(testAccuracy_9.array()).divide(9).round().int());
+  .add(testAccuracy_3.array() ).add(testAccuracy_4.array() )
+  .add(testAccuracy_5.array() ).add(testAccuracy_6.array() )
+  .add(testAccuracy_7.array() ).add(testAccuracy_8.array() )
+  .add(testAccuracy_9.array() ).add(testAccuracy_10.array())
+  .add(testAccuracy_11.array()).add(testAccuracy_12.array())
+  .add(testAccuracy_13.array()).add(testAccuracy_14.array())
+  .add(testAccuracy_15.array()).add(testAccuracy_16.array())
+  .add(testAccuracy_17.array()).add(testAccuracy_18.array())
+  .divide(18).round().int());
 //all overall acurracy
 var testAccuracy_value_all = ee.List(
-  [testAccuracy_1.accuracy(),testAccuracy_2.accuracy(),
-   testAccuracy_3.accuracy(),testAccuracy_4.accuracy(),
-   testAccuracy_5.accuracy(),testAccuracy_6.accuracy(),
-   testAccuracy_7.accuracy(),testAccuracy_8.accuracy(),
-   testAccuracy_9.accuracy()
+  [testAccuracy_1.accuracy() ,testAccuracy_2.accuracy() ,
+   testAccuracy_3.accuracy() ,testAccuracy_4.accuracy() ,
+   testAccuracy_5.accuracy() ,testAccuracy_6.accuracy() ,
+   testAccuracy_7.accuracy() ,testAccuracy_8.accuracy() ,
+   testAccuracy_9.accuracy() ,testAccuracy_10.accuracy(),
+   testAccuracy_11.accuracy(),testAccuracy_12.accuracy(),
+   testAccuracy_13.accuracy(),testAccuracy_14.accuracy(),
+   testAccuracy_15.accuracy(),testAccuracy_16.accuracy(),
+   testAccuracy_17.accuracy(),testAccuracy_18.accuracy()
 ]);
 //train final Random Forest (with all data)
 var modelo_rf = ee.Classifier.smileRandomForest(NoT).train({
@@ -287,12 +375,16 @@ var LCZ = s2_image_r.classify(modelo_rf);
 var trainAccuracy = modelo_rf.confusionMatrix();
 //compute pixel probability
 var LCZprobability = ee.Image(
-  ee.List([modelo_rf_val_1,modelo_rf_val_2,modelo_rf_val_3,
-  modelo_rf_val_4,modelo_rf_val_5,modelo_rf_val_6,
-  modelo_rf_val_7,modelo_rf_val_8,modelo_rf_val_9])
+  ee.List([
+    modelo_rf_val_1 ,modelo_rf_val_2 ,modelo_rf_val_3 ,
+    modelo_rf_val_4 ,modelo_rf_val_5 ,modelo_rf_val_6 ,
+    modelo_rf_val_7 ,modelo_rf_val_8 ,modelo_rf_val_9 ,
+    modelo_rf_val_10,modelo_rf_val_11,modelo_rf_val_12,
+    modelo_rf_val_13,modelo_rf_val_14,modelo_rf_val_15,
+    modelo_rf_val_16,modelo_rf_val_17,modelo_rf_val_18])
   .iterate(function(model, previous){
     var LCZ_crossvalidation = s2_image_r.classify(model);
-    return ee.Image(previous).add(LCZ.eq(LCZ_crossvalidation).divide(9).multiply(100));
+    return ee.Image(previous).add(LCZ.eq(LCZ_crossvalidation).divide(18).multiply(100));
   },ee.Image(0)));
 var LCZprobStatus = LCZprobability.gte(50).add(LCZprobability.gte(45));
 // --------------------------------------------------------------------------------
