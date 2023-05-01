@@ -135,7 +135,8 @@ for(var i=0; i<bands_sd.length; i++) {
 print(bands)
 s2_image = s2_image.addBands(s2_image.reduceNeighborhood({
   reducer: ee.Reducer.stdDev(),
-  kernel: ee.Kernel.diamond(1)
+  // kernel: ee.Kernel.diamond(1)
+  kernel: ee.Kernel.diamond(15,'meters')
 }));
 print(s2_image)
 bands = bands.concat(bands_sd);
@@ -476,6 +477,7 @@ Map.addLayer(l8_image.multiply(0.0000275).add(-0.2),
 //Sentinel image
 Map.addLayer(s2_image_plot,  {bands:['Red','Green','Blue'],min:0,max:0.3},
   'Sentinel True Color',false);
+Map.addLayer(s2_image.select('panchromatic_stdDev'),{},'Sentinel panchr. kernel',false);
 Map.addLayer(s2_image_plot.select('WV'),{min:0,max:0.3},'Sentinel WV',false);
 Map.addLayer(s2_image_plot.select('SEI'),{min:-1,max:1},'Sentinel SEI',false);
 Map.addLayer(s2_image_plot.select('CSI'),{min:-1,max:1},'Sentinel CSI',false);
