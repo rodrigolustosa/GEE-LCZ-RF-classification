@@ -126,6 +126,20 @@ var s2_image_plot = s2_image;
 var bands = ['panchromatic','Rdiff','Gdiff','Bdiff','RE','WV',
   'NDVI','MNDWI','NDWI','NDBI','SEI','CSI'];
 s2_image = s2_image.select(bands);
+//
+print(bands)
+var bands_sd = bands.slice();
+for(var i=0; i<bands_sd.length; i++) {
+  bands_sd[i] = bands_sd[i] + '_stdDev';
+}
+print(bands)
+s2_image = s2_image.addBands(s2_image.reduceNeighborhood({
+  reducer: ee.Reducer.stdDev(),
+  kernel: ee.Kernel.diamond(1)
+}));
+print(s2_image)
+bands = bands.concat(bands_sd);
+print(bands)
 //get landsat projection
 var projection = l8_image.projection();
 //reduce sentinel resolution to match final_resolution
@@ -139,6 +153,7 @@ var s2_image_r = s2_image//.select(bands)
     crs: projection,
     scale: final_resolution
 });
+print(s2_image_r)
 s2_image_r = s2_image_r
   .addBands(s2_image_r.expression('b("'+bands[0] +'_p75") - b("'+bands[0] +'_p25")').rename(bands[0] +'_IQR'))
   .addBands(s2_image_r.expression('b("'+bands[1] +'_p75") - b("'+bands[1] +'_p25")').rename(bands[1] +'_IQR'))
@@ -151,7 +166,19 @@ s2_image_r = s2_image_r
   .addBands(s2_image_r.expression('b("'+bands[8] +'_p75") - b("'+bands[8] +'_p25")').rename(bands[8] +'_IQR'))
   .addBands(s2_image_r.expression('b("'+bands[9] +'_p75") - b("'+bands[9] +'_p25")').rename(bands[9] +'_IQR'))
   .addBands(s2_image_r.expression('b("'+bands[10]+'_p75") - b("'+bands[10]+'_p25")').rename(bands[10]+'_IQR'))
-  .addBands(s2_image_r.expression('b("'+bands[11]+'_p75") - b("'+bands[11]+'_p25")').rename(bands[11]+'_IQR'));
+  .addBands(s2_image_r.expression('b("'+bands[11]+'_p75") - b("'+bands[11]+'_p25")').rename(bands[11]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[12]+'_p75") - b("'+bands[12]+'_p25")').rename(bands[12]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[13]+'_p75") - b("'+bands[13]+'_p25")').rename(bands[13]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[14]+'_p75") - b("'+bands[14]+'_p25")').rename(bands[14]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[15]+'_p75") - b("'+bands[15]+'_p25")').rename(bands[15]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[16]+'_p75") - b("'+bands[16]+'_p25")').rename(bands[16]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[17]+'_p75") - b("'+bands[17]+'_p25")').rename(bands[17]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[18]+'_p75") - b("'+bands[18]+'_p25")').rename(bands[18]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[19]+'_p75") - b("'+bands[19]+'_p25")').rename(bands[19]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[20]+'_p75") - b("'+bands[20]+'_p25")').rename(bands[20]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[21]+'_p75") - b("'+bands[21]+'_p25")').rename(bands[21]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[22]+'_p75") - b("'+bands[22]+'_p25")').rename(bands[22]+'_IQR'))
+  .addBands(s2_image_r.expression('b("'+bands[23]+'_p75") - b("'+bands[23]+'_p25")').rename(bands[23]+'_IQR'));
   // .updateMask(ee.Image.constant(1).clip(ee.Geometry(region)).mask());
 // Get classes values
 var list_class = training_areas.aggregate_array('class');
