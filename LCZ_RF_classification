@@ -456,12 +456,13 @@ Map.addLayer(s2_image_plot.select('NDVI'),{min:-1,max:1},'Sentinel NDVI',false);
 Map.addLayer(s2_image_plot.select('NDWI'),{min:-1,max:1},'Sentinel NDWI',false);
 Map.addLayer(s2_image_plot.select('MNDWI'),{min:-1,max:1},'Sentinel MNDWI',false);
 Map.addLayer(s2_image_plot.select('NDBI'),{min:-1,max:1},'Sentinel NDBI',false);
-Map.addLayer(s2_image_r
-    .addBands(s2_image_r.expression('b("panchromatic_mean") + b("Rdiff_mean")').rename('Red_mean'))
-    .addBands(s2_image_r.expression('b("panchromatic_mean") + b("Gdiff_mean")').rename('Green_mean'))
-    .addBands(s2_image_r.expression('b("panchromatic_mean") + b("Bdiff_mean")').rename('Blue_mean')),
-  {bands:['Red_mean','Green_mean','Blue_mean'],min:0,max:0.3},
-  'Sentinel final res. True Color',false);
+Map.addLayer(s2_image_r.select('panchromatic_p50'),{min:0,max:0.3},'Sentinel final res. panchr.',false);
+// Map.addLayer(s2_image_r
+//     .addBands(s2_image_r.expression('b("panchromatic_mean") + b("Rdiff_mean")').rename('Red_mean'))
+//     .addBands(s2_image_r.expression('b("panchromatic_mean") + b("Gdiff_mean")').rename('Green_mean'))
+//     .addBands(s2_image_r.expression('b("panchromatic_mean") + b("Bdiff_mean")').rename('Blue_mean')),
+//   {bands:['Red_mean','Green_mean','Blue_mean'],min:0,max:0.3},
+//   'Sentinel final res. True Color',false);
 //LCZ
 Map.addLayer(LCZ, {min: 1, max: 18, palette: 
   ["#8c0000","#d10000","#ff0000","#bf4d00","#ff6600","#ff9955","#faee05",
