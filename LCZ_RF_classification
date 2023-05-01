@@ -9,7 +9,7 @@ Writing date : 3 Apr 2023
 
 // MODULES DECLARATION -----------------------------------------------------------
 //Training areas
-var TA     = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:LCZ_training_areas');
+// var TA     = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:LCZ_training_areas');
 //Region of interest
 var region = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:region_of_interest');
 //remove plots made inside modules
@@ -100,11 +100,23 @@ var s2_mosaic = s2
 var s2_image = s2_mosaic.median();
 //correct data scale
 s2_image = s2_image.multiply(0.0001);
-//compute indexesb
+//compute indexes and other combinations
 s2_image = s2_image
   .addBands(s2_image.normalizedDifference(['NIR'     ,'Red'   ]).rename('NDVI'))
   .addBands(s2_image.normalizedDifference(['Green_20','SWIR1' ]).rename('MNDWI'))
-  .addBands(s2_image.normalizedDifference(['SWIR1'   ,'NIR_20']).rename('NDBI'));
+  .addBands(s2_image.normalizedDifference(['SWIR1'   ,'NIR_20']).rename('NDBI'))
+  .addBands(s2_image.select(['Red','Green','Blue']).reduce(ee.Reducer.mean())
+    .rename('panchromatic'))
+  .addBands(s2_image.select(['RE1','RE2','RE3']).reduce(ee.Reducer.mean())
+    .rename('RE'));
+s2_image = s2_image
+  .addBands(s2_image.expression('b("Red")   - b("panchromatic")').rename('Rdiff'))
+  .addBands(s2_image.expression('b("Green") - b("panchromatic")').rename('Gdiff'))
+  .addBands(s2_image.expression('b("Blue")  - b("panchromatic")').rename('Bdiff'));
+//select bands of interest
+var s2_image_plot = s2_image;
+s2_image = s2_image.select(['panchromatic','Rdiff','Gdiff','Bdiff','RE','WV',
+  'NDVI','MNDWI','NDBI']);
 //get landsat projection
 var projection = l8_image.projection();
 //reduce sentinel resolution to match final_resolution
@@ -395,6 +407,8 @@ var LCZprobStatus = LCZprobability.gte(50).add(LCZprobability.gte(45));
 // print(training_areas_flatten);
 // print(all_data);
 // print(s2_image);
+// print(s2_image_plot);
+// print(s2_image_r);
 // print(l8_image);
 // print(modelo_rf);
 // print(modelo_rf.explain());
@@ -411,15 +425,16 @@ print('Mean validation fscore: ', testAccuracy_all.fscore());
 Map.addLayer(l8_image.multiply(0.0000275).add(-0.2),
   {bands:['SR_B4','SR_B3','SR_B2'],min:0,max:0.3},'Landsat image',false);
 //Sentinel image
-Map.addLayer(s2_image,  {bands:['Red','Green','Blue'],min:0,max:0.3},
+Map.addLayer(s2_image_plot,  {bands:['Red','Green','Blue'],min:0,max:0.3},
   'Sentinel True Color',false);
-Map.addLayer(s2_image,  {bands:['WV'],min:0,max:0.3},
+Map.addLayer(s2_image_plot,  {bands:['WV'],min:0,max:0.3},
   'Sentinel WV',false);
-Map.addLayer(s2_image_r,{bands:['Red_mean','Green_mean','Blue_mean'],min:0,max:0.3},
+Map.addLayer(s2_image_r
+    .addBands(s2_image_r.expression('b("panchromatic_mean") + b("Rdiff_mean")').rename('Red_mean'))
+    .addBands(s2_image_r.expression('b("panchromatic_mean") + b("Gdiff_mean")').rename('Green_mean'))
+    .addBands(s2_image_r.expression('b("panchromatic_mean") + b("Bdiff_mean")').rename('Blue_mean')),
+  {bands:['Red_mean','Green_mean','Blue_mean'],min:0,max:0.3},
   'Sentinel final res. True Color',false);
-//bands
-Map.addLayer(s2_image_r,  {bands:['Red_stdDev','Green_stdDev','Blue_stdDev'],min:0,max:0.3},
-  'Sentinel final res. TC Std Dev',false);
 //LCZ
 Map.addLayer(LCZ, {min: 1, max: 18, palette: 
   ["#8c0000","#d10000","#ff0000","#bf4d00","#ff6600","#ff9955","#faee05",
