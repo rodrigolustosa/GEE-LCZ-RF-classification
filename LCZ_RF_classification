@@ -58,8 +58,8 @@ s2 = s2
   .filter(ee.Filter.inList('MGRS_TILE',
     ['23KKP','23KKQ','23KLP','23KLQ','23KMP','23KMQ']))
   //select and rename bands
-  .select(['B2',  'B3',   'B4', 'B5', 'B6', 'B7', 'B8', 'B8A', 'B9', 'B11', 'B12'],
-          ['Blue','Green','Red','RE1','RE2','RE3','NIR','RE4', 'WV','SWIR1','SWIR2']);
+  .select(['B1'     ,'B2'  ,'B3'   ,'B4' ,'B5' ,'B6' ,'B7' ,'B8' ,'B8A','B9','B11'  ,'B12'  ],
+          ['Aerosol','Blue','Green','Red','RE1','RE2','RE3','NIR','RE4','WV','SWIR1','SWIR2']);
 // --------------------------------------------------------------------------------
 
 // CONPUTATIONS -------------------------------------------------------------------
@@ -100,11 +100,19 @@ var s2_mosaic = s2
 var s2_image = s2_mosaic.median();
 //correct data scale
 s2_image = s2_image.multiply(0.0001);
-//compute indexes and other combinations
+//compute indexes
 s2_image = s2_image
   .addBands(s2_image.normalizedDifference(['NIR'     ,'Red'   ]).rename('NDVI'))
+  .addBands(s2_image.normalizedDifference(['Green'   ,'NIR'   ]).rename('NDWI'))
   .addBands(s2_image.normalizedDifference(['Green_20','SWIR1' ]).rename('MNDWI'))
   .addBands(s2_image.normalizedDifference(['SWIR1'   ,'NIR_20']).rename('NDBI'))
+  .addBands(s2_image.addBands(s2_image.expression('b("Aerosol") + b("WV")').rename('B1B9'))
+                    .addBands(s2_image.expression('b("Green")  + b("NIR")').rename('B3B8'))
+    .normalizedDifference(['B1B9','B3B8']).rename('SEI'));
+var csi_sub = s2_image.select('NIR').max(s2_image.select('NDWI'));
+s2_image = s2_image.addBands(s2_image.select('SEI').subtract(csi_sub).rename('CSI'));
+//compute other combinations
+s2_image = s2_image
   .addBands(s2_image.select(['Red','Green','Blue']).reduce(ee.Reducer.mean())
     .rename('panchromatic'))
   .addBands(s2_image.select(['RE1','RE2','RE3']).reduce(ee.Reducer.mean())
@@ -116,7 +124,7 @@ s2_image = s2_image
 //select bands of interest
 var s2_image_plot = s2_image;
 s2_image = s2_image.select(['panchromatic','Rdiff','Gdiff','Bdiff','RE','WV',
-  'NDVI','MNDWI','NDBI']);
+  'NDVI','MNDWI','NDWI','NDBI','SEI','CSI']);
 //get landsat projection
 var projection = l8_image.projection();
 //reduce sentinel resolution to match final_resolution
@@ -411,7 +419,7 @@ var LCZprobStatus = LCZprobability.gte(50).add(LCZprobability.gte(45));
 // print(s2_image_r);
 // print(l8_image);
 // print(modelo_rf);
-// print(modelo_rf.explain());
+print(modelo_rf.explain());
 // print(modelo_rf_val_1.explain());
 //accuracy
 print('Resubstitution error matrix: ', trainAccuracy);
@@ -427,8 +435,13 @@ Map.addLayer(l8_image.multiply(0.0000275).add(-0.2),
 //Sentinel image
 Map.addLayer(s2_image_plot,  {bands:['Red','Green','Blue'],min:0,max:0.3},
   'Sentinel True Color',false);
-Map.addLayer(s2_image_plot,  {bands:['WV'],min:0,max:0.3},
-  'Sentinel WV',false);
+Map.addLayer(s2_image_plot.select('WV'),{min:0,max:0.3},'Sentinel WV',false);
+Map.addLayer(s2_image_plot.select('SEI'),{min:-1,max:1},'Sentinel SEI',false);
+Map.addLayer(s2_image_plot.select('CSI'),{min:-1,max:1},'Sentinel CSI',false);
+Map.addLayer(s2_image_plot.select('NDVI'),{min:-1,max:1},'Sentinel NDVI',false);
+Map.addLayer(s2_image_plot.select('NDWI'),{min:-1,max:1},'Sentinel NDWI',false);
+Map.addLayer(s2_image_plot.select('MNDWI'),{min:-1,max:1},'Sentinel MNDWI',false);
+Map.addLayer(s2_image_plot.select('NDBI'),{min:-1,max:1},'Sentinel NDBI',false);
 Map.addLayer(s2_image_r
     .addBands(s2_image_r.expression('b("panchromatic_mean") + b("Rdiff_mean")').rename('Red_mean'))
     .addBands(s2_image_r.expression('b("panchromatic_mean") + b("Gdiff_mean")').rename('Green_mean'))
