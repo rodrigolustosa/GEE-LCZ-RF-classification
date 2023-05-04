@@ -193,7 +193,7 @@ var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
     }));
     // Monte Carlo cross-validation
     // split training areas into train (70%) and test (30%) and save as property
-    new_FC = new_FC
+  new_FC = new_FC
     //generate 9 random numbers between 0 and 1 for each geometry
     .randomColumn('r1' ).randomColumn('r2' ).randomColumn('r3' )
     .randomColumn('r4' ).randomColumn('r5' ).randomColumn('r6' )
@@ -204,34 +204,34 @@ var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
     .randomColumn('r19').randomColumn('r20').randomColumn('r21')
     .randomColumn('r22').randomColumn('r23').randomColumn('r24')
     .randomColumn('r25');
-    //use random numbers to split data 
-    var p70_1  = new_FC.aggregate_array('r1' ).reduce(ee.Reducer.percentile([70]));
-    var p70_2  = new_FC.aggregate_array('r2' ).reduce(ee.Reducer.percentile([70]));
-    var p70_3  = new_FC.aggregate_array('r3' ).reduce(ee.Reducer.percentile([70]));
-    var p70_4  = new_FC.aggregate_array('r4' ).reduce(ee.Reducer.percentile([70]));
-    var p70_5  = new_FC.aggregate_array('r5' ).reduce(ee.Reducer.percentile([70]));
-    var p70_6  = new_FC.aggregate_array('r6' ).reduce(ee.Reducer.percentile([70]));
-    var p70_7  = new_FC.aggregate_array('r7' ).reduce(ee.Reducer.percentile([70]));
-    var p70_8  = new_FC.aggregate_array('r8' ).reduce(ee.Reducer.percentile([70]));
-    var p70_9  = new_FC.aggregate_array('r9' ).reduce(ee.Reducer.percentile([70]));
-    var p70_10 = new_FC.aggregate_array('r10').reduce(ee.Reducer.percentile([70]));
-    var p70_11 = new_FC.aggregate_array('r11').reduce(ee.Reducer.percentile([70]));
-    var p70_12 = new_FC.aggregate_array('r12').reduce(ee.Reducer.percentile([70]));
-    var p70_13 = new_FC.aggregate_array('r13').reduce(ee.Reducer.percentile([70]));
-    var p70_14 = new_FC.aggregate_array('r14').reduce(ee.Reducer.percentile([70]));
-    var p70_15 = new_FC.aggregate_array('r15').reduce(ee.Reducer.percentile([70]));
-    var p70_16 = new_FC.aggregate_array('r16').reduce(ee.Reducer.percentile([70]));
-    var p70_17 = new_FC.aggregate_array('r17').reduce(ee.Reducer.percentile([70]));
-    var p70_18 = new_FC.aggregate_array('r18').reduce(ee.Reducer.percentile([70]));
-    var p70_19 = new_FC.aggregate_array('r19').reduce(ee.Reducer.percentile([70]));
-    var p70_20 = new_FC.aggregate_array('r20').reduce(ee.Reducer.percentile([70]));
-    var p70_21 = new_FC.aggregate_array('r21').reduce(ee.Reducer.percentile([70]));
-    var p70_22 = new_FC.aggregate_array('r22').reduce(ee.Reducer.percentile([70]));
-    var p70_23 = new_FC.aggregate_array('r23').reduce(ee.Reducer.percentile([70]));
-    var p70_24 = new_FC.aggregate_array('r24').reduce(ee.Reducer.percentile([70]));
-    var p70_25 = new_FC.aggregate_array('r25').reduce(ee.Reducer.percentile([70]));
-    new_FC = new_FC.map(function(feature){
-      return feature
+  //use random numbers to split data 
+  var p70_1  = new_FC.aggregate_array('r1' ).reduce(ee.Reducer.percentile([70]));
+  var p70_2  = new_FC.aggregate_array('r2' ).reduce(ee.Reducer.percentile([70]));
+  var p70_3  = new_FC.aggregate_array('r3' ).reduce(ee.Reducer.percentile([70]));
+  var p70_4  = new_FC.aggregate_array('r4' ).reduce(ee.Reducer.percentile([70]));
+  var p70_5  = new_FC.aggregate_array('r5' ).reduce(ee.Reducer.percentile([70]));
+  var p70_6  = new_FC.aggregate_array('r6' ).reduce(ee.Reducer.percentile([70]));
+  var p70_7  = new_FC.aggregate_array('r7' ).reduce(ee.Reducer.percentile([70]));
+  var p70_8  = new_FC.aggregate_array('r8' ).reduce(ee.Reducer.percentile([70]));
+  var p70_9  = new_FC.aggregate_array('r9' ).reduce(ee.Reducer.percentile([70]));
+  var p70_10 = new_FC.aggregate_array('r10').reduce(ee.Reducer.percentile([70]));
+  var p70_11 = new_FC.aggregate_array('r11').reduce(ee.Reducer.percentile([70]));
+  var p70_12 = new_FC.aggregate_array('r12').reduce(ee.Reducer.percentile([70]));
+  var p70_13 = new_FC.aggregate_array('r13').reduce(ee.Reducer.percentile([70]));
+  var p70_14 = new_FC.aggregate_array('r14').reduce(ee.Reducer.percentile([70]));
+  var p70_15 = new_FC.aggregate_array('r15').reduce(ee.Reducer.percentile([70]));
+  var p70_16 = new_FC.aggregate_array('r16').reduce(ee.Reducer.percentile([70]));
+  var p70_17 = new_FC.aggregate_array('r17').reduce(ee.Reducer.percentile([70]));
+  var p70_18 = new_FC.aggregate_array('r18').reduce(ee.Reducer.percentile([70]));
+  var p70_19 = new_FC.aggregate_array('r19').reduce(ee.Reducer.percentile([70]));
+  var p70_20 = new_FC.aggregate_array('r20').reduce(ee.Reducer.percentile([70]));
+  var p70_21 = new_FC.aggregate_array('r21').reduce(ee.Reducer.percentile([70]));
+  var p70_22 = new_FC.aggregate_array('r22').reduce(ee.Reducer.percentile([70]));
+  var p70_23 = new_FC.aggregate_array('r23').reduce(ee.Reducer.percentile([70]));
+  var p70_24 = new_FC.aggregate_array('r24').reduce(ee.Reducer.percentile([70]));
+  var p70_25 = new_FC.aggregate_array('r25').reduce(ee.Reducer.percentile([70]));
+  new_FC = new_FC.map(function(feature){
+    return feature
       .set('CV1' ,ee.Number(feature.get('r1' )).lt(ee.Number(p70_1 )))
       .set('CV2' ,ee.Number(feature.get('r2' )).lt(ee.Number(p70_2 )))
       .set('CV3' ,ee.Number(feature.get('r3' )).lt(ee.Number(p70_3 )))
@@ -260,7 +260,7 @@ var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
       ;
     });
     // end of map
-    return new_FC;
+  return new_FC;
 })).flatten();
 // // add geometry id to the properties
 // var add_area_id = function(feature) {
