@@ -8,19 +8,19 @@ Writing date : 3 Apr 2023
 */
 
 // MODULES DECLARATION -----------------------------------------------------------
-//Training areas
+//training areas
 // var TA     = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:LCZ_training_areas');
-//Region of interest
+//region of interest
 var region = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:region_of_interest');
 //remove plots made inside modules
 Map.clear();
 // --------------------------------------------------------------------------------
 
-// LOADS --------------------------------------------------------------------------
-//load Landsat Collection
-var l8 = ee.ImageCollection("LANDSAT/LC08/C02/T1_L2");
-//load Sentinel Collection
-var s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED");
+// USER INPUTS --------------------------------------------------------------------
+//define final resolution
+var final_resolution = 100;
+//define number of trees (improve accuracy but decreace computational efficiency)
+var NoT = 90;
 //region of interest
 var roi = region.RMSP;
 //region to filter images (copied from plot_sentinel_images)
@@ -30,16 +30,17 @@ var geometry =
           [-47.09760924829222, -23.67961965248924],
           [-45.72431823266722, -23.67961965248924],
           [-45.72431823266722, -23.401380372935957]]], null, false);
-// Define final resolution
-var final_resolution = 100;
-// Define number of trees (improve accuracy but decreace computational efficiency)
-var NoT = 90;
-//sentinel bands of interest
-// var bands = ['B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B11', 'B12'];
 //load training areas
 // var training_areas = TA.training_areas;
 // var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v001');
 var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v002');
+// --------------------------------------------------------------------------------
+
+// LOADS --------------------------------------------------------------------------
+//load Landsat Collection
+var l8 = ee.ImageCollection("LANDSAT/LC08/C02/T1_L2");
+//load Sentinel Collection
+var s2 = ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED");
 // --------------------------------------------------------------------------------
 
 // FILTERS ------------------------------------------------------------------------
@@ -178,21 +179,21 @@ s2_image_r = s2_image_r
   // .addBands(s2_image_r.expression('b("'+bands[23]+'_p75") - b("'+bands[23]+'_p25")').rename(bands[23]+'_IQR'))
   ;
   // .updateMask(ee.Image.constant(1).clip(ee.Geometry(region)).mask());
-// Get classes values
+//get classes values
 var list_class = training_areas.aggregate_array('class');
-// split each multigeometry into individual geometries inside features
+//split each multigeometry into individual geometries inside features
 var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
-  // feature of each class
+  //feature of each class
   var feature = training_areas.filterMetadata('class','equals',cl).first();
   var new_FC = ee.FeatureCollection(
-    // split multigeom into individual geoms
+    //split multigeom into individual geoms
     feature.geometry().geometries() 
     .map(function(geometry) {
-      // make a feature for each
+      //make a feature for each
       return ee.Feature(ee.Geometry(geometry)).copyProperties(feature);
     }));
-    // Monte Carlo cross-validation
-    // split training areas into train (70%) and test (30%) and save as property
+    //Monte Carlo cross-validation
+    //split training areas into train (70%) and test (30%) and save as property
   new_FC = new_FC
     //generate 9 random numbers between 0 and 1 for each geometry
     .randomColumn('r1' ).randomColumn('r2' ).randomColumn('r3' )
@@ -259,10 +260,10 @@ var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
       .set('CV25',ee.Number(feature.get('r25')).lt(ee.Number(p70_25)))
       ;
     });
-    // end of map
+    //end of map
   return new_FC;
 })).flatten();
-// // add geometry id to the properties
+// //add geometry id to the properties
 // var add_area_id = function(feature) {
 //   return feature.set('area_id', ee.String(feature.id()));
 // };
@@ -281,7 +282,7 @@ var all_data = s2_image_r.sampleRegions({
   scale: final_resolution,
   tileScale: 4
 });
-// // limit area of each geometry to 1km^2 (TIME CONSUMING)
+// //limit area of each geometry to 1km^2 (TIME CONSUMING)
 // all_data = all_data.randomColumn('remove_pixels');
 // var pixels = training_areas_flatten.aggregate_array('area_id');
 // var info_pixels = ee.FeatureCollection(pixels.map(function(pt){
@@ -574,7 +575,7 @@ Map.addLayer(LCZprobStatus, {palette:['#cb565f','#c69157','#58c769']},
 Map.addLayer(ee.FeatureCollection(
   ee.Feature(roi).set({'style': {fillColor: '#00000000'}}))
     .style({styleProperty: "style"}),{},'RMSP contour',false);
-// LCZ training areas
+//LCZ training areas
 Map.addLayer(training_areas.map(function(f) {
     return f.set({'style': {fillColor: f.get("fill"),
     }})}).style({styleProperty: "style"}),{},'TA',false);
