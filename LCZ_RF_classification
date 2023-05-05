@@ -476,6 +476,22 @@ var testAccuracy_all = ee.ConfusionMatrix(
   .add(testAccuracy_23.array()).add(testAccuracy_24.array())
   .add(testAccuracy_25.array())
   .divide(25).round().int());
+  
+var testAccuracy_all_raw = ee.Array.cat([
+  testAccuracy_1.array() ,testAccuracy_2.array() ,
+  testAccuracy_3.array() ,testAccuracy_4.array() ,
+  testAccuracy_5.array() ,testAccuracy_6.array() ,
+  testAccuracy_7.array() ,testAccuracy_8.array() ,
+  testAccuracy_9.array() ,testAccuracy_10.array(),
+  testAccuracy_11.array(),testAccuracy_12.array(),
+  testAccuracy_13.array(),testAccuracy_14.array(),
+  testAccuracy_15.array(),testAccuracy_16.array(),
+  testAccuracy_17.array(),testAccuracy_18.array(),
+  testAccuracy_19.array(),testAccuracy_20.array(),
+  testAccuracy_21.array(),testAccuracy_22.array(),
+  testAccuracy_23.array(),testAccuracy_24.array(),
+  testAccuracy_25.array()
+]);
 //all overall acurracy
 var testAccuracy_value_all = ee.List(
   [testAccuracy_1.accuracy() ,testAccuracy_2.accuracy() ,
@@ -526,7 +542,7 @@ var LCZprobStatus = LCZprobability.gte(50).add(LCZprobability.gte(45));
 // print(training_areas);
 // print(training_areas_flatten);
 // print(all_data);
-print(all_data.filterMetadata('class','equals',1));
+// print(all_data.filterMetadata('class','equals',1));
 // print(s2_image);
 // print(s2_image_plot);
 // print(s2_image_r);
@@ -586,6 +602,12 @@ Map.addLayer(training_areas.map(function(f) {
 Export.table.toDrive({
   collection: all_data,
   description: 'training_data', 
+  fileFormat: 'CSV',
+  folder: 'output_gee_lcz',
+});
+Export.table.toDrive({
+  collection: testAccuracy_all_raw,
+  description: 'raw_confusion_matrix', 
   fileFormat: 'CSV',
   folder: 'output_gee_lcz',
 });
