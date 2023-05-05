@@ -589,4 +589,11 @@ Export.table.toDrive({
   fileFormat: 'CSV',
   folder: 'output_gee_lcz',
 });
+Export.image.toDrive({
+  image: LCZ,
+  description: 'LCZ',
+  scale: 100,
+  region: roi,
+  folder: 'output_gee_lcz'
+});
 // --------------------------------------------------------------------------------
