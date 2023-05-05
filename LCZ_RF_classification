@@ -526,6 +526,7 @@ var LCZprobStatus = LCZprobability.gte(50).add(LCZprobability.gte(45));
 // print(training_areas);
 // print(training_areas_flatten);
 // print(all_data);
+print(all_data.filterMetadata('class','equals',1));
 // print(s2_image);
 // print(s2_image_plot);
 // print(s2_image_r);
@@ -579,4 +580,13 @@ Map.addLayer(ee.FeatureCollection(
 Map.addLayer(training_areas.map(function(f) {
     return f.set({'style': {fillColor: f.get("fill"),
     }})}).style({styleProperty: "style"}),{},'TA',false);
+// --------------------------------------------------------------------------------
+
+// EXPORTS ------------------------------------------------------------------------
+Export.table.toDrive({
+  collection: all_data,
+  description: 'training_data', 
+  fileFormat: 'CSV',
+  folder: 'output_gee_lcz',
+});
 // --------------------------------------------------------------------------------
