@@ -1,0 +1,119 @@
+# ---------------------------------------------------------------------------- #
+# Name         : 
+# Description  : 
+# Written by   : Rodrigo Lustosa
+# Writing date :  5 May 2023 21:06 (GMT -03)
+# ---------------------------------------------------------------------------- #
+
+# initialization ----------------------------------------------------------
+
+# packages
+library(tidyverse)
+library(caret)
+library(stringr)
+library(cowplot)
+
+# directory and file names
+file_CM <- "raw_confusion_matrix.csv"
+file_TD <- "training_data.csv"
+file_TA <- "training_areas.csv"
+
+
+# read files --------------------------------------------------------------
+
+# raw confusion matrix
+CM_raw <- read_csv(file_CM)
+# raw training data
+TD_raw <- read_csv(file_TD)
+# raw training areas and properties
+TA_raw <- read_csv(file_TA)
+
+# extract data ------------------------------------------------------------
+
+# extract training data
+CV_cols_names <- names(TD_raw)[str_detect(names(TD_raw),"CV\\d")]
+TD <- TD_raw %>% select(-all_of(c("system:index",CV_cols_names,".geo")))
+
+
+# extract confusion matrices data from string to numeric
+CM_raw_prov <- str_remove_all(CM_raw$values,"\\[|\\]")
+CM_raw_prov <- str_split(CM_raw_prov,",",simplify = T)
+CM_raw_prov <- matrix(as.integer(CM_raw_prov),nrow = nrow(CM_raw_prov))
+# dimensions
+n_CM_raw_row <- nrow(CM_raw_prov)
+n_CM_raw_col <- ncol(CM_raw_prov)
+n_CMs   <- n_CM_raw_row/n_CM_raw_col
+dim_CMs <- n_CM_raw_col-1 # first CM raw column is empty
+# final data
+CMs <- vector("list",n_CMs) # matrices
+F1s <- vector("list",n_CMs) # F score
+OAs <- vector("list",n_CMs) # overall accuracy
+for(i in 1:n_CMs){
+  # remove first line and column as they are empty and split each CM
+  CMs[[i]] <- CM_raw_prov[(2 + (i-1)*n_CM_raw_col):(n_CM_raw_col + (i-1)*n_CM_raw_col),
+                          2:n_CM_raw_col]
+  # stats from each CM
+  CM_stats <- confusionMatrix(CMs[[i]])
+  OAs[[i]] <- CM_stats$overall['Accuracy']
+  F1s[[i]] <- CM_stats$byClass[,'F1']
+  names(F1s[[i]]) <- 1:dim_CMs
+}
+
+
+
+# training data computations ----------------------------------------------
+
+# correlation matrix
+round(cor(TD),4)
+
+
+# confusion matrices computations -----------------------------------------
+
+# string for accuracy factor levels
+accu_levels <- c("Accuracy",unique(c(TA_raw$class,1:n_F1s)) )
+# merge CM stats
+accuracies <- bind_cols(bind_rows(OAs),bind_rows(F1s)) %>% 
+  pivot_longer(everything()) %>% 
+  mutate(name = factor(name,accu_levels)) %>% 
+  filter(!is.na(value)) 
+
+
+# plots -------------------------------------------------------------------
+
+# boxplot settings
+boxplot_palette <- vector("character",length(accu_levels))
+boxplot_labels  <- accu_levels
+LCZ_index <- accu_levels %in% TA_raw$class
+boxplot_palette[LCZ_index] <- TA_raw$fill
+boxplot_palette[!LCZ_index] <- "#820096"
+boxplot_labels[LCZ_index] <- TA_raw$name
+boxplot_labels[boxplot_labels == "Accuracy"] <- "OA"
+aux_lab <- str_split(boxplot_labels,"_")
+# make boxplot
+plot <- accuracies %>% 
+  ggplot(aes(y = value, x = name, fill = name)) +
+  stat_boxplot(geom = "errorbar", width = 0.5) + 
+  geom_boxplot() +
+  # plot mean point
+  stat_summary(fun=mean, geom="point", shape=21, size = 1.8, 
+               fill="white", color="black") +
+  # plot vertical line to separate accuracy from F score
+  geom_vline(xintercept = 1.5, linetype = 2) +
+  # theme settings
+  scale_fill_manual(values = boxplot_palette) +
+  scale_x_discrete("LCZ class",
+                   labels = as.expression(sapply(aux_lab, function(var) {
+                     if(length(var) == 2)
+                       bquote(.(var[1])[.(var[2])]) else
+                         bquote(.(var))
+                   })) ) +
+  scale_y_continuous("Accuracy", breaks = seq(0,1,0.2), limits = c(0,1),
+                     expand = c(0.01,0.01)) +
+  theme_minimal_grid() +
+  panel_border(color = "black") +
+  theme(legend.position = "none",
+        plot.background = element_rect(color="white"))
+# print and sabe
+print(plot)
+ggsave("boxplot.png",plot, width = 16, height = 9, units = "cm")
+
