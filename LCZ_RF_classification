@@ -492,6 +492,11 @@ var testAccuracy_all_raw = ee.Array.cat([
   testAccuracy_23.array(),testAccuracy_24.array(),
   testAccuracy_25.array()
 ]);
+testAccuracy_all_raw = ee.FeatureCollection(
+  testAccuracy_all_raw.toList()
+  .map(function(row) {
+    return ee.Feature(null, {values: row});
+  }));
 //all overall acurracy
 var testAccuracy_value_all = ee.List(
   [testAccuracy_1.accuracy() ,testAccuracy_2.accuracy() ,
@@ -537,6 +542,7 @@ var LCZprobability = ee.Image(
 var LCZprobStatus = LCZprobability.gte(50).add(LCZprobability.gte(45));
 // --------------------------------------------------------------------------------
 
+print()
 // PLOTS --------------------------------------------------------------------------
 // objects information
 // print(training_areas);
