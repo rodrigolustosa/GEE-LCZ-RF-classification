@@ -5515,33 +5515,33 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
 /***** End of imports. If edited, may not auto-convert in the playground. *****/
 // USER INPUTS --------------------------------------------------------------------
 // center map in one geometry?
-var center_geometry = true; // true or false
+var center_geometry = false; // true or false
 var center_LCZ_class = 6; 
 var center_geometry_number = 4; // from 0 to number of elements - 1
 // --------------------------------------------------------------------------------
 
 // EXPORTS ------------------------------------------------------------------------
 var training_areas = ee.FeatureCollection([
-  ee.Feature(LCZ_1,    {'fill': "#8c0000",'class': 1}),
-  ee.Feature(LCZ_2,    {'fill': "#d10000",'class': 2}),
-  ee.Feature(LCZ_3,    {'fill': "#ff0000",'class': 3}),
-  ee.Feature(LCZ_3_t2, {'fill': "#c7bd00",'class': 18}),
-  // ee.Feature(LCZ_3_4,  {'fill': "#ff0000",'class': 19}),
-  ee.Feature(LCZ_4,    {'fill': "#bf4d00",'class': 4}),
-  ee.Feature(LCZ_5,    {'fill': "#ff6600",'class': 5}),
-  // ee.Feature(LCZ_5_E,  {'fill': "#ff6600",'class': 20}),
-  ee.Feature(LCZ_6,    {'fill': "#ff9955",'class': 6}),
-  // ee.Feature(LCZ_7,    {'fill': "#faee05",'class': 7}),
-  ee.Feature(LCZ_8,    {'fill': "#bcbcbc",'class': 8}),
-  ee.Feature(LCZ_9,    {'fill': "#ffccaa",'class': 9}),
-  ee.Feature(LCZ_10,   {'fill': "#555555",'class': 10}),
-  ee.Feature(LCZ_A,    {'fill': "#006a00",'class': 11}),
-  ee.Feature(LCZ_B,    {'fill': "#00aa00",'class': 12}),
-  // ee.Feature(LCZ_C,    {'fill': "#648525",'class': 13}),
-  ee.Feature(LCZ_D,    {'fill': "#b9db79",'class': 14}),
-  ee.Feature(LCZ_E,    {'fill': "#000000",'class': 15}),
-  ee.Feature(LCZ_F,    {'fill': "#fbf7ae",'class': 16}),
-  ee.Feature(LCZ_G,    {'fill': "#6a6aff",'class': 17})
+  ee.Feature(LCZ_1,    {'fill': "#8c0000",'class': 1 ,'name':'1'}),
+  ee.Feature(LCZ_2,    {'fill': "#d10000",'class': 2 ,'name':'2'}),
+  ee.Feature(LCZ_3,    {'fill': "#ff0000",'class': 3 ,'name':'3'}),
+  ee.Feature(LCZ_3_t2, {'fill': "#c7bd00",'class': 18,'name':'3_t2'}),
+  // ee.Feature(LCZ_3_4,  {'fill': "#ff0000",'class': 19,'name':'3_4'}),
+  ee.Feature(LCZ_4,    {'fill': "#bf4d00",'class': 4 ,'name':'4'}),
+  ee.Feature(LCZ_5,    {'fill': "#ff6600",'class': 5 ,'name':'5'}),
+  // ee.Feature(LCZ_5_E,  {'fill': "#ff6600",'class': 20,'name':'5_E'}),
+  ee.Feature(LCZ_6,    {'fill': "#ff9955",'class': 6 ,'name':'6'}),
+  // ee.Feature(LCZ_7,    {'fill': "#faee05",'class': 7 ,'name':'7'}),
+  ee.Feature(LCZ_8,    {'fill': "#bcbcbc",'class': 8 ,'name':'8'}),
+  ee.Feature(LCZ_9,    {'fill': "#ffccaa",'class': 9 ,'name':'9'}),
+  ee.Feature(LCZ_10,   {'fill': "#555555",'class': 10,'name':'10'}),
+  ee.Feature(LCZ_A,    {'fill': "#006a00",'class': 11,'name':'A'}),
+  ee.Feature(LCZ_B,    {'fill': "#00aa00",'class': 12,'name':'B'}),
+  // ee.Feature(LCZ_C,    {'fill': "#648525",'class': 13,'name':'C'}),
+  ee.Feature(LCZ_D,    {'fill': "#b9db79",'class': 14,'name':'D'}),
+  ee.Feature(LCZ_E,    {'fill': "#000000",'class': 15,'name':'E'}),
+  ee.Feature(LCZ_F,    {'fill': "#fbf7ae",'class': 16,'name':'F'}),
+  ee.Feature(LCZ_G,    {'fill': "#6a6aff",'class': 17,'name':'G'})
 ]);
 // for modules
 exports.training_areas = training_areas;
