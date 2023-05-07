@@ -70,12 +70,29 @@ round(cor(TD),4)
 # confusion matrices computations -----------------------------------------
 
 # string for accuracy factor levels
-accu_levels <- c("Accuracy",unique(c(TA_raw$class,1:n_F1s)) )
+accu_levels <- c("Accuracy",unique(c(TA_raw$class,1:dim_CMs)) )
 # merge CM stats
 accuracies <- bind_cols(bind_rows(OAs),bind_rows(F1s)) %>% 
   pivot_longer(everything()) %>% 
   mutate(name = factor(name,accu_levels)) %>% 
   filter(!is.na(value)) 
+
+# mean confusion matrix
+CM_mean <- CMs[[1]]*0
+for(i in 1:n_CMs){CM_mean <- CM_mean + CMs[[i]]}
+CM_mean <- CM_mean/n_CMs
+CM_mean <- round(CM_mean)
+rownames(CM_mean) <- 1:dim_CMs
+colnames(CM_mean) <- 1:dim_CMs
+
+# mean CM stats
+CM_mean_stats <- confusionMatrix(CM_mean)
+
+rowSums(CM_mean)
+colSums(CM_mean)
+diag(CM_mean)/rowSums(CM_mean)
+diag(CM_mean)/colSums(CM_mean)
+CM_mean_stats$byClass
 
 
 # plots -------------------------------------------------------------------
@@ -108,10 +125,10 @@ plot <- accuracies %>%
                          bquote(.(var))
                    })) ) +
   scale_y_continuous("Accuracy", breaks = seq(0,1,0.2), limits = c(0,1),
-                     expand = c(0.01,0.01)) +
+                     minor_breaks = seq(0,1,0.1), expand = c(0.01,0.01)) +
   theme_minimal_grid() +
   panel_border(color = "black") +
-  theme(legend.position = "none",
+  theme(legend.position = "none",panel.grid.minor = element_line(size = 0.25),
         plot.background = element_rect(color="white"))
 # print and sabe
 print(plot)
