@@ -263,26 +263,27 @@ var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
     //end of map
   return new_FC;
 })).flatten();
-// //add geometry id to the properties
-// var add_area_id = function(feature) {
-//   return feature.set('area_id', ee.String(feature.id()));
-// };
-// training_areas_flatten = training_areas_flatten.map(add_area_id);
+//add geometry id to the properties
+var add_area_id = function(feature) {
+  return feature.set('area_id', ee.String(feature.id()));
+};
+training_areas_flatten = training_areas_flatten.map(add_area_id);
 //sample all data (train and test)
 var all_data = s2_image_r.sampleRegions({
   collection: training_areas_flatten,
-  // properties: ['class','area_id',
-  //   'CV1' ,'CV2' ,'CV3' ,'CV4' ,'CV5' ,'CV6' ,'CV7' ,'CV8' ,'CV9' ,'CV10',
-  //   'CV11','CV12','CV13','CV14','CV15','CV16','CV17','CV18','CV19','CV20',
-  //   'CV21','CV22','CV23','CV24','CV25'],
-  properties: ['class',
+  properties: ['class','area_id',
     'CV1' ,'CV2' ,'CV3' ,'CV4' ,'CV5' ,'CV6' ,'CV7' ,'CV8' ,'CV9' ,'CV10',
     'CV11','CV12','CV13','CV14','CV15','CV16','CV17','CV18','CV19','CV20',
     'CV21','CV22','CV23','CV24','CV25'],
+  // properties: ['class',
+  //   'CV1' ,'CV2' ,'CV3' ,'CV4' ,'CV5' ,'CV6' ,'CV7' ,'CV8' ,'CV9' ,'CV10',
+  //   'CV11','CV12','CV13','CV14','CV15','CV16','CV17','CV18','CV19','CV20',
+  //   'CV21','CV22','CV23','CV24','CV25'],
   scale: final_resolution,
   tileScale: 4
 });
-// //limit area of each geometry to 1km^2 (TIME CONSUMING)
+// //limit area of each geometry to around 1km^2 (TIME CONSUMING ~ 4 min)
+// //uncomment this section for a more realistic accuracy
 // all_data = all_data.randomColumn('remove_pixels');
 // var pixels = training_areas_flatten.aggregate_array('area_id');
 // var info_pixels = ee.FeatureCollection(pixels.map(function(pt){
@@ -290,11 +291,15 @@ var all_data = s2_image_r.sampleRegions({
 //   // all_data with pixels of just one geometry
 //   var FC_pixel = all_data.filterMetadata('area_id','equals',pt);
 //   var n = FC_pixel.size();
-//   var quantile_limit = pixels_limit.divide(n).multiply(100);
-//   var percentile_limit = quantile_limit.gte(100).multiply(100)
-//   .add(quantile_limit.lt(100).multiply(quantile_limit));
-//   var rmv_px_limit = FC_pixel.aggregate_array('remove_pixels')
-//       .reduce(ee.Reducer.percentile([percentile_limit]));
+//   //limit number to around 100 with variance tending to 100 when n -> inf
+//   var rmv_px_limit = ee.Number(1)
+//     .subtract(n.subtract(pixels_limit).divide(n));
+//   // //limit number to exactly 100 (MORE TIME CONSUMING)
+//   // var quantile_limit = pixels_limit.divide(n).multiply(100);
+//   // var percentile_limit = quantile_limit.gte(100).multiply(100)
+//   // .add(quantile_limit.lt(100).multiply(quantile_limit));
+//   // var rmv_px_limit = FC_pixel.aggregate_array('remove_pixels')
+//   //     .reduce(ee.Reducer.percentile([percentile_limit]));
 //   // return percentile
 //   return ee.Feature(null, {'area_id': pt, 'rmv_px_limit':rmv_px_limit});
 // }));
