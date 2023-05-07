@@ -5146,9 +5146,9 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
 /***** End of imports. If edited, may not auto-convert in the playground. *****/
 // USER INPUTS --------------------------------------------------------------------
 // center map in one geometry?
-var center_geometry = true; // true or false
-var center_LCZ_class = 8; 
-var center_geometry_number = 10; // from 0 to number of elements - 1
+var center_geometry = false; // true or false
+var center_LCZ_class = 9; 
+var center_geometry_number = 0; // from 0 to number of elements - 1
 // --------------------------------------------------------------------------------
 
 // EXPORTS ------------------------------------------------------------------------
