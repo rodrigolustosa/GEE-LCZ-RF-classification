@@ -841,8 +841,12 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
                 -23.5188804015265
               ],
               [
-                -46.4084286491682,
-                -23.5196632033126
+                -46.408664683561504,
+                -23.519564828091656
+              ],
+              [
+                -46.40865492836629,
+                -23.517577999240206
               ],
               [
                 -46.4083876852443,
@@ -854,6 +858,7 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
               ]
             ]
           ],
+          "geodesic": true,
           "evenOdd": true
         },
         {
@@ -1379,6 +1384,13 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
           "coordinates": [
             -46.22307229543526,
             -23.55648521870398
+          ]
+        },
+        {
+          "type": "Point",
+          "coordinates": [
+            -46.41069889416836,
+            -23.517121686470226
           ]
         }
       ],
@@ -6017,6 +6029,10 @@ Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',fa
 Map.addLayer(s2_image.normalizedDifference(['B3','B8']).rename("NDWI"),
   {min:-1,max:1},'Sentinel image NDWI',false);
   //Sentinel image
+Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',false);
+Map.addLayer(s2_image.normalizedDifference(['B3','B8']).rename("NDWI"),
+  {min:-1,max:1},'Sentinel image NDWI',false);
+    //Sentinel image
 Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',false);
 Map.addLayer(s2_image.normalizedDifference(['B3','B8']).rename("NDWI"),
   {min:-1,max:1},'Sentinel image NDWI',false);
