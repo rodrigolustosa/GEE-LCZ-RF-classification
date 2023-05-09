@@ -1195,12 +1195,40 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
                 -23.578226624931556
               ],
               [
-                -46.5366741747494,
-                -23.579149473572
+                -46.53768170776288,
+                -23.578354097730266
               ],
               [
-                -46.5351883534795,
-                -23.5758983457521
+                -46.537628146390595,
+                -23.578781747710874
+              ],
+              [
+                -46.537628228562724,
+                -23.579150397680714
+              ],
+              [
+                -46.53702749520007,
+                -23.579130640828925
+              ],
+              [
+                -46.53669498196161,
+                -23.579110883974135
+              ],
+              [
+                -46.53478589960291,
+                -23.579169139706405
+              ],
+              [
+                -46.53480472049664,
+                -23.576943745699833
+              ],
+              [
+                -46.534737742364996,
+                -23.574856010601042
+              ],
+              [
+                -46.53726519565319,
+                -23.57485084584637
               ],
               [
                 -46.538827037202,
@@ -1587,6 +1615,13 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
           "coordinates": [
             -46.39770156536184,
             -23.542642763646207
+          ]
+        },
+        {
+          "type": "Point",
+          "coordinates": [
+            -46.53690189224555,
+            -23.576817048992048
           ]
         }
       ],
@@ -6229,6 +6264,10 @@ Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',fa
 Map.addLayer(s2_image.normalizedDifference(['B3','B8']).rename("NDWI"),
   {min:-1,max:1},'Sentinel image NDWI',false);
     //Sentinel image
+Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',false);
+Map.addLayer(s2_image.normalizedDifference(['B3','B8']).rename("NDWI"),
+  {min:-1,max:1},'Sentinel image NDWI',false);
+      //Sentinel image
 Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',false);
 Map.addLayer(s2_image.normalizedDifference(['B3','B8']).rename("NDWI"),
   {min:-1,max:1},'Sentinel image NDWI',false);
