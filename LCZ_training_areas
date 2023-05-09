@@ -5102,27 +5102,32 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
           "coordinates": [
             [
               [
-                -45.9420354726972,
-                -23.5745634518249
+                -45.942378749563275,
+                -23.574838797808564
               ],
               [
-                -45.9453837995051,
-                -23.5836000809374
+                -45.94546956484449,
+                -23.582774089465026
               ],
               [
-                -45.9333078530073,
-                -23.5873781504235
+                -45.93656940983273,
+                -23.58497895727845
               ],
               [
-                -45.9307519001114,
-                -23.5778294728945
+                -45.93276894801103,
+                -23.57684614966925
               ],
               [
-                -45.9420354726972,
-                -23.5745634518249
+                -45.93519210827861,
+                -23.576353886101177
+              ],
+              [
+                -45.938816794619626,
+                -23.57546813034037
               ]
             ]
           ],
+          "geodesic": true,
           "evenOdd": true
         },
         {
@@ -5934,3 +5939,20 @@ if (center_geometry === true){ // true or false
       .geometry().geometries().get(center_geometry_number)));
 }
 // --------------------------------------------------------------------------------
+var center_geometry = true; // true or false
+var center_LCZ_class = 3; 
+var center_geometry_number = 0; // from 0 to number of elements - 1
+// --------------------------------------------------------------------------------
+// PLOTS --------------------------------------------------------------------------
+//Sentinel image
+Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',false);
+Map.addLayer(s2_image.normalizedDifference(['B3','B8']).rename("NDWI"),
+  {min:-1,max:1},'Sentinel image NDWI',false);
+//Sentinel image
+Map.addLayer(s2_image_r,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image final res.',false);
+//RMSP contour
+Map.addLayer(roi,{},'RMSP contour',false);
+//Sentinel image
+Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',false);
+Map.addLayer(s2_image.normalizedDifference(['B3','B8']).rename("NDWI"),
+  {min:-1,max:1},'Sentinel image NDWI',false);
