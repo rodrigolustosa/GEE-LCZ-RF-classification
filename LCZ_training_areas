@@ -628,31 +628,44 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
           "coordinates": [
             [
               [
-                -46.1929949937963,
-                -23.5332054350791
+                -46.192394178976954,
+                -23.534366137688945
               ],
               [
-                -46.1927017689377,
-                -23.5365648298798
+                -46.192465734544385,
+                -23.53623039678471
               ],
               [
                 -46.1913754311045,
                 -23.5374024159455
               ],
               [
-                -46.1872054048251,
-                -23.5351196369729
+                -46.18707665879238,
+                -23.534922909564568
               ],
               [
-                -46.1897365354933,
-                -23.5320877013473
+                -46.18946876662567,
+                -23.53265937385071
               ],
               [
-                -46.1929949937963,
-                -23.5332054350791
+                -46.19031589264053,
+                -23.532599203020236
+              ],
+              [
+                -46.190390212120214,
+                -23.533468828947303
+              ],
+              [
+                -46.191408673262636,
+                -23.533472840553863
+              ],
+              [
+                -46.192351263632716,
+                -23.533441511015795
               ]
             ]
           ],
+          "geodesic": true,
           "evenOdd": true
         },
         {
@@ -1340,6 +1353,13 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
             ]
           ],
           "evenOdd": true
+        },
+        {
+          "type": "Point",
+          "coordinates": [
+            -46.19060503323847,
+            -23.534465946772283
+          ]
         }
       ],
       "coordinates": []
@@ -5956,3 +5976,19 @@ Map.addLayer(roi,{},'RMSP contour',false);
 Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',false);
 Map.addLayer(s2_image.normalizedDifference(['B3','B8']).rename("NDWI"),
   {min:-1,max:1},'Sentinel image NDWI',false);
+  var center_geometry = true; // true or false
+var center_LCZ_class = 3; 
+var center_geometry_number = 0; // from 0 to number of elements - 1
+// --------------------------------------------------------------------------------
+var center_geometry = true; // true or false
+var center_LCZ_class = 3; 
+var center_geometry_number = 0; // from 0 to number of elements - 1
+// --------------------------------------------------------------------------------
+//Sentinel image
+Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',false);
+Map.addLayer(s2_image.normalizedDifference(['B3','B8']).rename("NDWI"),
+  {min:-1,max:1},'Sentinel image NDWI',false);
+  var center_geometry = true; // true or false
+var center_LCZ_class = 3; 
+var center_geometry_number = 0; // from 0 to number of elements - 1
+// --------------------------------------------------------------------------------
