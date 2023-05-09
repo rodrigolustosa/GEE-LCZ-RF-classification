@@ -5746,7 +5746,8 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
          [-46.49064927969348, -23.75808190195561],
          [-46.27935666962058, -23.580057568290307],
          [-46.18413342219126, -23.625254211480414],
-         [-47.15208895402877, -23.936665355569342]]),
+         [-47.15208895402877, -23.936665355569342],
+         [-45.93860874043661, -23.57954795392206]]),
     geom_support_corrected_area_2 = /* color: #d6a32a */ee.Geometry.MultiPoint(
         [[-46.56087221297847, -23.55095014862909],
          [-46.6410044752326, -23.545162922739102],
@@ -5761,7 +5762,7 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
 // center map in one geometry?
 var center_geometry = true; // true or false
 var center_LCZ_class = 17; 
-var center_geometry_number = 7; // from 0 to number of elements - 1
+var center_geometry_number = 8; // from 0 to number of elements - 1
 // --------------------------------------------------------------------------------
 
 // EXPORTS ------------------------------------------------------------------------
