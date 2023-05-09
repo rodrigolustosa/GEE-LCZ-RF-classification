@@ -64,7 +64,7 @@ s2 = s2
           ['Aerosol','Blue','Green','Red','RE1','RE2','RE3','NIR','RE4','WV','SWIR1','SWIR2']);
 // --------------------------------------------------------------------------------
 
-// CONPUTATIONS -------------------------------------------------------------------
+// IMAGE AND BANDS CONPUTATIONS ---------------------------------------------------
 //reduce resolution of some bands
 s2 = s2
   .map(function(image){
@@ -179,6 +179,9 @@ s2_image_r = s2_image_r
   // .addBands(s2_image_r.expression('b("'+bands[23]+'_p75") - b("'+bands[23]+'_p25")').rename(bands[23]+'_IQR'))
   ;
   // .updateMask(ee.Image.constant(1).clip(ee.Geometry(region)).mask());
+// --------------------------------------------------------------------------------
+  
+// EXTRACT DATA FROM IMAGES -------------------------------------------------------
 //get classes values
 var list_class = training_areas.aggregate_array('class');
 //split each multigeometry into individual geometries inside features
@@ -192,7 +195,7 @@ var training_areas_flatten = ee.FeatureCollection(list_class.map(function(cl){
       //make a feature for each
       return ee.Feature(ee.Geometry(geometry)).copyProperties(feature);
     }));
-    //Monte Carlo cross-validation
+    //for the Monte Carlo cross-validation
     //split training areas into train (70%) and test (30%) and save as property
   new_FC = new_FC
     //generate 9 random numbers between 0 and 1 for each geometry
@@ -311,6 +314,9 @@ var all_data = s2_image_r.sampleRegions({
 //   var remove = remove_pixels.gt(rmv_px_limit);
 //   return feature.set('remove',remove);
 // }).filterMetadata('remove','equals',0);
+// --------------------------------------------------------------------------------
+
+// MONTE CARLO CROSS-VALIDATION CONPUTATIONS --------------------------------------
 //sample training datas
 var train_1  = all_data.filterMetadata('CV1' ,'equals',1);
 var train_2  = all_data.filterMetadata('CV2' ,'equals',1);
@@ -518,6 +524,9 @@ var testAccuracy_value_all = ee.List(
    testAccuracy_23.accuracy(),testAccuracy_24.accuracy(),
    testAccuracy_25.accuracy()
 ]);
+// --------------------------------------------------------------------------------
+
+// COMPUTE FINAL LCZ RELATED BANDS ------------------------------------------------
 //train final Random Forest (with all data)
 var modelo_rf = ee.Classifier.smileRandomForest(NoT).train({
   features: all_data,
@@ -547,7 +556,6 @@ var LCZprobability = ee.Image(
 var LCZprobStatus = LCZprobability.gte(50).add(LCZprobability.gte(45));
 // --------------------------------------------------------------------------------
 
-print()
 // PLOTS --------------------------------------------------------------------------
 // objects information
 // print(training_areas);
