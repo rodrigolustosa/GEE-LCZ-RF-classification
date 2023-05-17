@@ -7135,6 +7135,14 @@ Export.table.toAsset({
   description:'TA_LCZ_RMSP_v003_to_Assets',
   assetId: 'LCZ/TA_LCZ_RMSP_v003',
 });
+// to Drive
+Export.table.toDrive({
+  collection: training_areas,
+  description: 'TA_LCZ_RMSP_v003_to_Drive', 
+  fileNamePrefix: 'TA_LCZ_RMSP_v003',
+  fileFormat: 'SHP',
+  folder: 'output_gee_lcz',
+});
 // --------------------------------------------------------------------------------
 
 // FUNCTIONS ----------------------------------------------------------------------
