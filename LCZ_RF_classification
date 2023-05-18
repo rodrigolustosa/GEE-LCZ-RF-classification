@@ -9,7 +9,7 @@ Writing date : 3 Apr 2023
 
 // MODULES DECLARATION -----------------------------------------------------------
 //training areas
-// var TA     = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:LCZ_training_areas');
+var TA     = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:LCZ_training_areas');
 //region of interest
 var region = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:region_of_interest');
 //remove plots made inside modules
@@ -31,9 +31,9 @@ var geometry =
           [-45.72431823266722, -23.67961965248924],
           [-45.72431823266722, -23.401380372935957]]], null, false);
 //load training areas
-// var training_areas = TA.training_areas;
+var training_areas = TA.training_areas;
 // var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v001');
-var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v002');
+// var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v002');
 // --------------------------------------------------------------------------------
 
 // LOADS --------------------------------------------------------------------------
