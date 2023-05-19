@@ -33,7 +33,8 @@ var geometry =
 //load training areas
 // var training_areas = TA.training_areas;
 // var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v001');
-var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v002');
+// var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v002');
+var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v003');
 // --------------------------------------------------------------------------------
 
 // LOADS --------------------------------------------------------------------------
@@ -123,29 +124,33 @@ s2_image = s2_image
   .addBands(s2_image.expression('b("Red")   - b("panchromatic")').rename('Rdiff'))
   .addBands(s2_image.expression('b("Green") - b("panchromatic")').rename('Gdiff'))
   .addBands(s2_image.expression('b("Blue")  - b("panchromatic")').rename('Bdiff'));
+var s2_image_mean = s2_image
+  .addBands(s2_image.select('NDWI').gte(0.3).rename('water_1'))
+  .addBands(s2_image.select('NDWI').gte(0).and(s2_image.select('SWIR2').lt(0.03))
+    .and(s2_image.select('NDBI').lt(0.2)).rename('water_2'));
+s2_image_mean = s2_image_mean
+  .addBands(s2_image_mean.select('water_1').or(s2_image_mean.select('water_2')).rename('water'));
 //select bands of interest
-var s2_image_plot = s2_image;
+var s2_image_plot = s2_image.addBands(s2_image_mean.select(['water_1','water_2','water']));
 var bands = [
   // 'Blue','Green','Red',
   'panchromatic','Rdiff','Gdiff','Bdiff',
-  'RE','WV','NDVI','MNDWI','NDWI','NDBI','SEI','CSI'];
+  'SWIR1','SWIR2','RE','WV',
+  'NDVI','MNDWI','NDWI','NDBI','SEI','CSI'];
 s2_image = s2_image.select(bands);
+var bands_mean = ['water'];
+s2_image_mean = s2_image_mean.select(bands_mean);
 //compute kernels
-var bands_sd = bands.slice();
-for(var i=0; i<bands_sd.length; i++) {
-  bands_sd[i] = bands_sd[i] + '_stdDev';
-}
 s2_image = s2_image.addBands(s2_image.reduceNeighborhood({
   reducer: ee.Reducer.stdDev(),
   // kernel: ee.Kernel.diamond(1)
   kernel: ee.Kernel.square(30, 'meters')
   // kernel: ee.Kernel.diamond(15,'meters')
 }));
-bands = bands.concat(bands_sd);
 //get landsat projection
 var projection = l8_image.projection();
 //reduce sentinel resolution to match final_resolution
-var s2_image_r = s2_image//.select(bands)
+var s2_image_r = s2_image
   .setDefaultProjection(projection)
   .reduceResolution({
     reducer: ee.Reducer.percentile([10,25,50,75,90]),
@@ -155,33 +160,20 @@ var s2_image_r = s2_image//.select(bands)
     crs: projection,
     scale: final_resolution
 });
+
+var s2_image_mean_r = s2_image_mean
+  .setDefaultProjection(projection)
+  .reduceResolution({
+    reducer: ee.Reducer.mean(),
+    maxPixels: 65536 // Número máximo de pixels na imagem reduzida
+})
+  .reproject({
+    crs: projection,
+    scale: final_resolution
+});
+s2_image_r = s2_image_r.addBands(s2_image_mean_r);
 // s2_image_r = s2_image_r
-//   .addBands(s2_image_r.expression('b("'+bands[0] +'_p75") - b("'+bands[0] +'_p25")').rename(bands[0] +'_IQR'))
-//   .addBands(s2_image_r.expression('b("'+bands[1] +'_p75") - b("'+bands[1] +'_p25")').rename(bands[1] +'_IQR'))
-//   .addBands(s2_image_r.expression('b("'+bands[2] +'_p75") - b("'+bands[2] +'_p25")').rename(bands[2] +'_IQR'))
-//   .addBands(s2_image_r.expression('b("'+bands[3] +'_p75") - b("'+bands[3] +'_p25")').rename(bands[3] +'_IQR'))
-//   .addBands(s2_image_r.expression('b("'+bands[4] +'_p75") - b("'+bands[4] +'_p25")').rename(bands[4] +'_IQR'))
-//   .addBands(s2_image_r.expression('b("'+bands[5] +'_p75") - b("'+bands[5] +'_p25")').rename(bands[5] +'_IQR'))
-//   .addBands(s2_image_r.expression('b("'+bands[6] +'_p75") - b("'+bands[6] +'_p25")').rename(bands[6] +'_IQR'))
-//   .addBands(s2_image_r.expression('b("'+bands[7] +'_p75") - b("'+bands[7] +'_p25")').rename(bands[7] +'_IQR'))
-//   .addBands(s2_image_r.expression('b("'+bands[8] +'_p75") - b("'+bands[8] +'_p25")').rename(bands[8] +'_IQR'))
-//   .addBands(s2_image_r.expression('b("'+bands[9] +'_p75") - b("'+bands[9] +'_p25")').rename(bands[9] +'_IQR'))
-//   .addBands(s2_image_r.expression('b("'+bands[10]+'_p75") - b("'+bands[10]+'_p25")').rename(bands[10]+'_IQR'))
-//   .addBands(s2_image_r.expression('b("'+bands[11]+'_p75") - b("'+bands[11]+'_p25")').rename(bands[11]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[12]+'_p75") - b("'+bands[12]+'_p25")').rename(bands[12]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[13]+'_p75") - b("'+bands[13]+'_p25")').rename(bands[13]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[14]+'_p75") - b("'+bands[14]+'_p25")').rename(bands[14]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[15]+'_p75") - b("'+bands[15]+'_p25")').rename(bands[15]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[16]+'_p75") - b("'+bands[16]+'_p25")').rename(bands[16]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[17]+'_p75") - b("'+bands[17]+'_p25")').rename(bands[17]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[18]+'_p75") - b("'+bands[18]+'_p25")').rename(bands[18]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[19]+'_p75") - b("'+bands[19]+'_p25")').rename(bands[19]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[20]+'_p75") - b("'+bands[20]+'_p25")').rename(bands[20]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[21]+'_p75") - b("'+bands[21]+'_p25")').rename(bands[21]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[22]+'_p75") - b("'+bands[22]+'_p25")').rename(bands[22]+'_IQR'))
-  // .addBands(s2_image_r.expression('b("'+bands[23]+'_p75") - b("'+bands[23]+'_p25")').rename(bands[23]+'_IQR'))
-// ;
-  // .updateMask(ee.Image.constant(1).clip(ee.Geometry(region)).mask());
+//   .updateMask(ee.Image.constant(1).clip(ee.Geometry(region)).mask());
 // --------------------------------------------------------------------------------
   
 // EXTRACT DATA FROM IMAGES -------------------------------------------------------
@@ -587,13 +579,19 @@ Map.addLayer(l8_image.multiply(0.0000275).add(-0.2),
 Map.addLayer(s2_image_plot,  {bands:['Red','Green','Blue'],min:0,max:0.3},
   'Sentinel True Color',false);
 // Map.addLayer(s2_image.select('panchromatic_stdDev'),{},'Sentinel panchr. kernel',false);
+Map.addLayer(s2_image_plot.select('panchromatic'),{min:0,max:0.3},'Sentinel panchromatic',false);
 Map.addLayer(s2_image_plot.select('WV'),{min:0,max:0.3},'Sentinel WV',false);
+Map.addLayer(s2_image_plot.select('RE1'),{min:0,max:0.3},'Sentinel RE1',false);
+Map.addLayer(s2_image_plot.select('SWIR2'),{min:0,max:0.3},'Sentinel SWIR2',false);
 Map.addLayer(s2_image_plot.select('SEI'),{min:-1,max:1},'Sentinel SEI',false);
 Map.addLayer(s2_image_plot.select('CSI'),{min:-1,max:1},'Sentinel CSI',false);
 Map.addLayer(s2_image_plot.select('NDVI'),{min:-1,max:1},'Sentinel NDVI',false);
 Map.addLayer(s2_image_plot.select('NDWI'),{min:-1,max:1},'Sentinel NDWI',false);
 Map.addLayer(s2_image_plot.select('MNDWI'),{min:-1,max:1},'Sentinel MNDWI',false);
 Map.addLayer(s2_image_plot.select('NDBI'),{min:-1,max:1},'Sentinel NDBI',false);
+Map.addLayer(s2_image_plot.select('water_1'),{min:0,max:1},'Sentinel water 1',false);
+Map.addLayer(s2_image_plot.select('water_2'),{min:0,max:1},'Sentinel water 2',false);
+Map.addLayer(s2_image_plot.select('water'),  {min:0,max:1},'Sentinel water',false);
 Map.addLayer(s2_image_r.select('panchromatic_p50'),{min:0,max:0.3},'Sentinel final res. panchr.',false);
 Map.addLayer(
   // s2_image_r,{bands:['Red_p50','Green_p50','Blue_p50'],min:0,max:0.3},
