@@ -590,9 +590,9 @@ Map.addLayer(s2_image_plot.select('NDVI'),{min:-1,max:1},'Sentinel NDVI',false);
 Map.addLayer(s2_image_plot.select('NDWI'),{min:-1,max:1},'Sentinel NDWI',false);
 Map.addLayer(s2_image_plot.select('MNDWI'),{min:-1,max:1},'Sentinel MNDWI',false);
 Map.addLayer(s2_image_plot.select('NDBI'),{min:-1,max:1},'Sentinel NDBI',false);
-Map.addLayer(s2_image_plot.select('water_1'),{min:0,max:1},'Sentinel water 1',false);
-Map.addLayer(s2_image_plot.select('water_2'),{min:0,max:1},'Sentinel water 2',false);
-Map.addLayer(s2_image_plot.select('water'),  {min:0,max:1},'Sentinel water',false);
+// Map.addLayer(s2_image_plot.select('water_1'),{min:0,max:1},'Sentinel water 1',false);
+// Map.addLayer(s2_image_plot.select('water_2'),{min:0,max:1},'Sentinel water 2',false);
+// Map.addLayer(s2_image_plot.select('water'),  {min:0,max:1},'Sentinel water',false);
 Map.addLayer(s2_image_r.select('panchromatic_p50'),{min:0,max:0.3},'Sentinel final res. panchr.',false);
 Map.addLayer(
   // s2_image_r,{bands:['Red_p50','Green_p50','Blue_p50'],min:0,max:0.3},
