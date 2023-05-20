@@ -9154,8 +9154,8 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
 // USER INPUTS --------------------------------------------------------------------
 // center map in one geometry?
 var center_geometry = true; // true or false
-var center_LCZ_class = 6;
-var center_geometry_number = 9; // from 0 to number of elements - 1
+var center_LCZ_class = 4;
+var center_geometry_number = 0; // from 0 to number of elements - 1
 // --------------------------------------------------------------------------------
 
 // EXPORTS ------------------------------------------------------------------------
@@ -9317,6 +9317,10 @@ var s2_image_r = s2_image.select(bands)
 Map.addLayer(s2_image,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image',false);
 Map.addLayer(s2_image.normalizedDifference(['B3','B8']).rename("NDWI"),
   {min:-1,max:1},'Sentinel image NDWI',false);
+Map.addLayer(s2_image.addBands(s2_image.expression('b("Aerosol") + b("WV")').rename('B1B9'))
+                    .addBands(s2_image.expression('b("Green")  + b("NIR")').rename('B3B8'))
+    .normalizedDifference(['B1B9','B3B8']).rename('SEI'),
+  {min:-1,max:1},'Sentinel image SEI',false);
 //Sentinel image
 Map.addLayer(s2_image_r,{bands:['B4','B3','B2'],min:0,max:0.3},'Sentinel image final res.',false);
 //RMSP contour
