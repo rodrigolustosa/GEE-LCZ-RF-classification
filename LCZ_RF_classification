@@ -137,6 +137,7 @@ var bands = [
   // 'Blue','Green','Red',
   'panchromatic','Rdiff','Gdiff','Bdiff',
   'SWIR1','SWIR2','RE','WV',
+  // 'Aerosol','RE1','RE2','RE3','NIR','RE4',
   'NDVI','MNDWI','NDWI','NDBI','SEI','CSI'];
 s2_image = s2_image.select(bands);
 // var bands_mean = ['water'];
@@ -581,6 +582,7 @@ Map.addLayer(s2_image_plot,  {bands:['Red','Green','Blue'],min:0,max:0.3},
   'Sentinel True Color',false);
 // Map.addLayer(s2_image.select('panchromatic_stdDev'),{},'Sentinel panchr. kernel',false);
 Map.addLayer(s2_image_plot.select('panchromatic'),{min:0,max:0.3},'Sentinel panchromatic',false);
+// Map.addLayer(s2_image_plot.select('Aerosol'),{min:0,max:0.3},'Sentinel Aerosol',false);
 Map.addLayer(s2_image_plot.select('WV'),{min:0,max:0.3},'Sentinel WV',false);
 Map.addLayer(s2_image_plot.select('RE1'),{min:0,max:0.3},'Sentinel RE1',false);
 Map.addLayer(s2_image_plot.select('SWIR2'),{min:0,max:0.3},'Sentinel SWIR2',false);
