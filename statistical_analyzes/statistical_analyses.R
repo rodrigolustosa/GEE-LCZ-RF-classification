@@ -32,7 +32,13 @@ TA_raw <- read_csv(file_TA)
 
 # extract training data
 CV_cols_names <- names(TD_raw)[str_detect(names(TD_raw),"CV\\d")]
-TD <- TD_raw %>% select(-all_of(c("system:index",CV_cols_names,".geo")))
+TD_matrix <- TD_raw %>% 
+  select(-all_of(c("system:index","area_id",CV_cols_names,"class",".geo")))
+TD <- TD_raw %>% select(-all_of(c(".geo","area_id"))) %>% 
+  relocate(class,all_of(CV_cols_names),.after = 1) %>% 
+  mutate(geom  = str_match(`system:index`,"\\d+_(\\d+)_\\d+")[,2],
+         pixel = str_match(`system:index`,"\\d+_\\d+_(\\d+)")[,2],
+         .after = class) %>% select(-`system:index`)
 
 
 # extract confusion matrices data from string to numeric
@@ -60,11 +66,32 @@ for(i in 1:n_CMs){
 }
 
 
-
 # training data computations ----------------------------------------------
 
 # correlation matrix
-round(cor(TD),4)
+round(cor(TD_matrix),4)
+
+# longer by class
+TD_class <- TD %>% 
+  select(-all_of(c("geom","pixel",CV_cols_names))) %>% 
+  pivot_longer(-c(class),names_to = "band")
+# mean values for each band and class
+TD_class_mean <- TD_class %>% 
+  group_by(class,band) %>% 
+  summarise(mean_value = mean(value)) 
+# compute mean and sd to normalize
+aux <- TD_class %>% 
+  ungroup() %>% group_by(band) %>% 
+  summarise(mean = mean(value), sd = sd(value))
+aux_mean <- TD_class_mean %>% 
+  ungroup() %>% group_by(band) %>% 
+  summarise(mean = mean(mean_value), sd = sd(mean_value))
+# normalize by band
+TD_class <- left_join(TD_class,aux) %>% 
+  mutate(value_norm = (value - mean)/sd) %>% select(-c(mean,sd))
+TD_class_mean <- left_join(TD_class_mean,aux_mean) %>% 
+  mutate(mean_value_norm = (mean_value - mean)/sd) %>% select(-c(mean,sd))
+  
 
 
 # confusion matrices computations -----------------------------------------
@@ -126,11 +153,43 @@ plot <- accuracies %>%
                    })) ) +
   scale_y_continuous("Accuracy", breaks = seq(0,1,0.2), limits = c(0,1),
                      minor_breaks = seq(0,1,0.1), expand = c(0.01,0.01)) +
-  theme_minimal_grid() +
+  # theme_minimal_grid() +
+  theme_minimal_hgrid() +
   panel_border(color = "black") +
-  theme(legend.position = "none",panel.grid.minor = element_line(size = 0.25),
+  theme(legend.position = "none",panel.grid.minor = element_line(linewidth = 0.25),
         plot.background = element_rect(color="white"))
 # print and sabe
 print(plot)
 ggsave("boxplot.png",plot, width = 16, height = 9, units = "cm")
 
+# stats plots settings
+points_color <- TA_raw$fill
+names(points_color) <- TA_raw$class
+points_labels <- TA_raw$name
+names(points_labels) <- TA_raw$class
+# make plot with mean values for each band and class
+TD_class_mean %>% 
+  mutate(class = factor(class, levels = TA_raw$class)) %>% 
+  filter(class %in% c(1,10)) %>%
+  # filter(str_detect(band,"p50")) %>% 
+  ggplot() +
+  # geom_point(aes(band, mean_value, color = class)) +
+  geom_point(aes(band, mean_value_norm, color = class)) +
+  scale_color_manual(values = points_color, label = points_labels) +
+  theme_minimal_hgrid() +
+  panel_border(color = "black") +
+  theme(axis.text.x = element_text(angle = 90))
+# make plot with values for each band and class
+TD_class %>% 
+  mutate(class = factor(class, levels = TA_raw$class)) %>% 
+  filter(class %in% c(1,10)) %>%
+  # filter(class %in% c(3,18)) %>%
+  # filter(class %in% c(3,11)) %>%
+  filter(str_detect(band,"p50")) %>%
+  ggplot() +
+  geom_boxplot(aes(x = band, y = value_norm, fill = class)) +
+  # geom_boxplot(aes(x = band, y = value, fill = class)) +
+  scale_fill_manual(values = points_color, label = points_labels) +
+  theme_minimal_hgrid() +
+  panel_border(color = "black") +
+  theme(axis.text.x = element_text(angle = 90))
