@@ -3205,12 +3205,12 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
                 -23.492860390207547
               ],
               [
-                -46.50044798388183,
-                -23.492898343232394
+                -46.50190710558593,
+                -23.49285898515701
               ],
               [
-                -46.5004342167642,
-                -23.491996615297914
+                -46.50138371875547,
+                -23.492862495906685
               ],
               [
                 -46.501392987659614,
@@ -3245,15 +3245,16 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
                 -23.491960116200016
               ],
               [
-                -46.50338000333913,
-                -23.49376070323237
+                -46.50336391008504,
+                -23.492860390207547
               ],
               [
-                -46.50240635979042,
-                -23.49378776172537
+                -46.50289452183113,
+                -23.4928677698475
               ]
             ]
           ],
+          "geodesic": true,
           "evenOdd": true
         },
         {
@@ -4037,10 +4038,7 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
       ],
       "coordinates": []
     }),
-    LCZ_5_E = 
-    /* color: #996a4d */
-    /* shown: false */
-    ee.Geometry({
+    LCZ_5_E = /* color: #996a4d */ee.Geometry({
       "type": "GeometryCollection",
       "geometries": [
         {
@@ -10397,7 +10395,7 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
 // center map in one geometry?
 var center_geometry = true; // true or false
 var center_LCZ_class = 5;
-var center_geometry_number = 13; // from 0 to number of elements - 1
+var center_geometry_number = 0; // from 0 to number of elements - 1
 // --------------------------------------------------------------------------------
 
 // EXPORTS ------------------------------------------------------------------------
