@@ -6671,7 +6671,10 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
       ],
       "coordinates": []
     }),
-    LCZ_10 = /* color: #555555 */ee.Geometry.MultiPolygon(
+    LCZ_10 = 
+    /* color: #555555 */
+    /* shown: false */
+    ee.Geometry.MultiPolygon(
         [[[[-46.48543643417637, -23.639345905392688],
            [-46.48545084909875, -23.640262260992944],
            [-46.48353149200021, -23.640237079515444],
@@ -10934,7 +10937,7 @@ var training_areas = ee.FeatureCollection([
   // ee.Feature(LCZ_7,    {'fill': "#faee05",'class': 7 ,'name':'7'}),
   ee.Feature(LCZ_8,    {'fill': "#bcbcbc",'class': 8 ,'name':'8'}),
   ee.Feature(LCZ_9,    {'fill': "#ffccaa",'class': 9 ,'name':'9'}),
-  ee.Feature(LCZ_10,   {'fill': "#555555",'class': 10,'name':'10'}),
+  // ee.Feature(LCZ_10,   {'fill': "#555555",'class': 10,'name':'10'}),
   ee.Feature(LCZ_A,    {'fill': "#006a00",'class': 11,'name':'A'}),
   ee.Feature(LCZ_B,    {'fill': "#00aa00",'class': 12,'name':'B'}),
   // ee.Feature(LCZ_C,    {'fill': "#648525",'class': 13,'name':'C'}),
