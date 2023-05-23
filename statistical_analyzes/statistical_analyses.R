@@ -154,10 +154,13 @@ plot <- accuracies %>%
   scale_y_continuous("Accuracy", breaks = seq(0,1,0.2), limits = c(0,1),
                      minor_breaks = seq(0,1,0.1), expand = c(0.01,0.01)) +
   theme_minimal_hgrid(font_size = 8) +
-  # theme_minimal_hgrid() +
-  panel_border(color = "black", size = 1/2) +
-  theme(legend.position = "none",panel.grid.minor = element_line(linewidth = 0.25))
-# print and sabe
+  theme(legend.position = "none",
+        panel.grid.minor = element_line(linewidth = 0.25),
+        axis.line.x = element_blank(), axis.line.y = element_blank()
+        ) +
+  theme(legend.position = "none",) +
+  panel_border(color = "black", size = 0.7)
+# print and save
 print(plot)
 ggsave("boxplot.png",plot, width = 8.6, height = 4.8, units = "cm")
 # ggsave("boxplot.png",plot, width = 16, height = 9, units = "cm")
