@@ -4161,12 +4161,12 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
                 -23.54136402551984
               ],
               [
-                -46.43632231114625,
-                -23.54136402551984
+                -46.4353406226468,
+                -23.541378779363146
               ],
               [
-                -46.43632231114625,
-                -23.54046895592916
+                -46.43534598706483,
+                -23.540488627853776
               ],
               [
                 -46.43336115239381,
@@ -11154,7 +11154,7 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
 // center map in one geometry?
 var center_geometry = true; // true or false
 var center_LCZ_class = 5;
-var center_geometry_number = 11; // from 0 to number of elements - 1
+var center_geometry_number = 2; // from 0 to number of elements - 1
 // --------------------------------------------------------------------------------
 
 // EXPORTS ------------------------------------------------------------------------
