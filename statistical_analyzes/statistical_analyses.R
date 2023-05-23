@@ -135,14 +135,14 @@ boxplot_labels[boxplot_labels == "Accuracy"] <- "OA"
 aux_lab <- str_split(boxplot_labels,"_")
 # make boxplot
 plot <- accuracies %>% 
-  ggplot(aes(y = value, x = name, fill = name)) +
-  stat_boxplot(geom = "errorbar", width = 0.5) + 
-  geom_boxplot() +
+  ggplot(aes(y = value, x = name, fill = name), lwd=0.5/2) +
+  stat_boxplot(geom = "errorbar", width = 0.5, lwd=0.5/2) +
+  geom_boxplot(lwd=0.5/2,outlier.size = 1.8/2, outlier.stroke = 0.5/2) +
   # plot mean point
-  stat_summary(fun=mean, geom="point", shape=21, size = 1.8, 
+  stat_summary(fun=mean, geom="point", shape=21, size = 1.8/2, stroke =0.5/2,
                fill="white", color="black") +
   # plot vertical line to separate accuracy from F score
-  geom_vline(xintercept = 1.5, linetype = 2) +
+  geom_vline(xintercept = 1.5, linetype = 2, lwd = 0.5) +
   # theme settings
   scale_fill_manual(values = boxplot_palette) +
   scale_x_discrete("LCZ class",
@@ -153,14 +153,15 @@ plot <- accuracies %>%
                    })) ) +
   scale_y_continuous("Accuracy", breaks = seq(0,1,0.2), limits = c(0,1),
                      minor_breaks = seq(0,1,0.1), expand = c(0.01,0.01)) +
-  # theme_minimal_grid() +
-  theme_minimal_hgrid() +
-  panel_border(color = "black") +
-  theme(legend.position = "none",panel.grid.minor = element_line(linewidth = 0.25),
-        plot.background = element_rect(color="white"))
+  theme_minimal_hgrid(font_size = 8) +
+  # theme_minimal_hgrid() +
+  panel_border(color = "black", size = 1/2) +
+  theme(legend.position = "none",panel.grid.minor = element_line(linewidth = 0.25))
 # print and sabe
 print(plot)
-ggsave("boxplot.png",plot, width = 16, height = 9, units = "cm")
+ggsave("boxplot.png",plot, width = 8.6, height = 4.8, units = "cm")
+# ggsave("boxplot.png",plot, width = 16, height = 9, units = "cm")
+
 
 # stats plots settings
 points_color <- TA_raw$fill
