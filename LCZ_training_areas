@@ -3962,7 +3962,10 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
       ],
       "coordinates": []
     }),
-    LCZ_5_E = /* color: #996a4d */ee.Geometry({
+    LCZ_5_E = 
+    /* color: #996a4d */
+    /* shown: false */
+    ee.Geometry({
       "type": "GeometryCollection",
       "geometries": [
         {
@@ -11153,8 +11156,8 @@ var LCZ_1 = /* color: #8c0000 */ee.Geometry({
 // USER INPUTS --------------------------------------------------------------------
 // center map in one geometry?
 var center_geometry = true; // true or false
-var center_LCZ_class = 5;
-var center_geometry_number = 2; // from 0 to number of elements - 1
+var center_LCZ_class = 20;
+var center_geometry_number = 3; // from 0 to number of elements - 1
 // --------------------------------------------------------------------------------
 
 // EXPORTS ------------------------------------------------------------------------
