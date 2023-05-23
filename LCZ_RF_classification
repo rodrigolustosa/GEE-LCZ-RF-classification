@@ -9,7 +9,7 @@ Writing date : 3 Apr 2023
 
 // MODULES DECLARATION -----------------------------------------------------------
 //training areas
-// var TA     = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:LCZ_training_areas');
+var TA     = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:LCZ_training_areas');
 //region of interest
 var region = require('users/rodrigolustosa/GEE-LCZ-RF-classification/:region_of_interest');
 //remove plots made inside modules
@@ -31,10 +31,10 @@ var geometry =
           [-45.72431823266722, -23.67961965248924],
           [-45.72431823266722, -23.401380372935957]]], null, false);
 //load training areas
-// var training_areas = TA.training_areas;
+var training_areas = TA.training_areas;
 // var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v001');
 // var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v002');
-var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v003');
+// var training_areas = ee.FeatureCollection('users/rodrigolustosa/LCZ/TA_LCZ_RMSP_v003');
 // --------------------------------------------------------------------------------
 
 // LOADS --------------------------------------------------------------------------
@@ -605,10 +605,11 @@ Map.addLayer(
   {bands:['Red_p50','Green_p50','Blue_p50'],min:0,max:0.3},
   'Sentinel final res. True Color',false);
 //LCZ
-Map.addLayer(LCZ, {min: 1, max: 18, palette: 
+Map.addLayer(LCZ, {min: 1, max: 20, palette: 
   ["#8c0000","#d10000","#ff0000","#bf4d00","#ff6600","#ff9955","#faee05",
       "#bcbcbc","#ffccaa","#555555","#006a00","#00aa00","#648525","#b9db79",
-      "#000000","#fbf7ae","#6a6aff","#c7bd00"]}, 'Local Climate Zones',false);
+      "#000000","#fbf7ae","#6a6aff","#c7bd00","#e32600","#996a4d"]}, 
+      'Local Climate Zones',false);
 Map.addLayer(LCZprobability, {min:0,max:100}, 'LCZ probability',false);
 Map.addLayer(LCZprobStatus, {palette:['#cb565f','#c69157','#58c769']}, 
   'LCZ prob. status',false);
