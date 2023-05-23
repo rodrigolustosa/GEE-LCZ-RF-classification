@@ -172,7 +172,7 @@ ggsave("boxplot.png",plot, width = 8.6, height = 4.8, units = "cm")
 # colplot settings
 aux_lab_colplot <- str_split(TA$name,"_")
 # number of geometries per class
-n_TA %>% 
+plot <- n_TA %>% 
   ggplot(aes(class,n, fill = class)) +
   geom_col(color = "black") +
   scale_y_continuous("Number of Training Areas", breaks = seq(0,50,5)) +
@@ -189,7 +189,9 @@ n_TA %>%
         axis.line.x = element_blank(), axis.line.y = element_blank()
         ) +
   panel_border(color = "black", size = 0.7)
-
+# print and save
+print(plot)
+ggsave("histogram.png",plot, width = 8.6, height = 4.8, units = "cm")
 
 # stats plots settings
 points_color <- TA$fill
