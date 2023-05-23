@@ -40,6 +40,11 @@ TD <- TD_raw %>% select(-all_of(c(".geo","area_id"))) %>%
          pixel = str_match(`system:index`,"\\d+_\\d+_(\\d+)")[,2],
          .after = class) %>% select(-`system:index`)
 
+# statistics of training areas
+TA <- TA_raw %>% select(-`system:index`)
+n_TA <- TD %>% select(class,geom) %>% 
+  distinct() %>% group_by(class) %>% count() %>% 
+  mutate(class = factor(class, levels = TA$class))
 
 # extract confusion matrices data from string to numeric
 CM_raw_prov <- str_remove_all(CM_raw$values,"\\[|\\]")
@@ -97,7 +102,7 @@ TD_class_mean <- left_join(TD_class_mean,aux_mean) %>%
 # confusion matrices computations -----------------------------------------
 
 # string for accuracy factor levels
-accu_levels <- c("Accuracy",unique(c(TA_raw$class,1:dim_CMs)) )
+accu_levels <- c("Accuracy",unique(c(TA$class,1:dim_CMs)) )
 # merge CM stats
 accuracies <- bind_cols(bind_rows(OAs),bind_rows(F1s)) %>% 
   pivot_longer(everything()) %>% 
@@ -127,10 +132,10 @@ CM_mean_stats$byClass
 # boxplot settings
 boxplot_palette <- vector("character",length(accu_levels))
 boxplot_labels  <- accu_levels
-LCZ_index <- accu_levels %in% TA_raw$class
-boxplot_palette[LCZ_index] <- TA_raw$fill
+LCZ_index <- accu_levels %in% TA$class
+boxplot_palette[LCZ_index] <- TA$fill
 boxplot_palette[!LCZ_index] <- "#820096"
-boxplot_labels[LCZ_index] <- TA_raw$name
+boxplot_labels[LCZ_index] <- TA$name
 boxplot_labels[boxplot_labels == "Accuracy"] <- "OA"
 aux_lab <- str_split(boxplot_labels,"_")
 # make boxplot
@@ -158,22 +163,42 @@ plot <- accuracies %>%
         panel.grid.minor = element_line(linewidth = 0.25),
         axis.line.x = element_blank(), axis.line.y = element_blank()
         ) +
-  theme(legend.position = "none",) +
   panel_border(color = "black", size = 0.7)
 # print and save
 print(plot)
 ggsave("boxplot.png",plot, width = 8.6, height = 4.8, units = "cm")
 # ggsave("boxplot.png",plot, width = 16, height = 9, units = "cm")
 
+# colplot settings
+aux_lab_colplot <- str_split(TA$name,"_")
+# number of geometries per class
+n_TA %>% 
+  ggplot(aes(class,n, fill = class)) +
+  geom_col(color = "black") +
+  scale_y_continuous("Number of Training Areas", breaks = seq(0,50,5)) +
+  scale_x_discrete("LCZ class",
+                   labels = as.expression(sapply(aux_lab_colplot, function(var) {
+                     if(length(var) == 2)
+                       bquote(.(var[1])[.(var[2])]) else
+                         bquote(.(var))
+                   })) ) +
+  scale_fill_manual(values = TA$fill) +
+  theme_minimal_hgrid(font_size = 8) +
+  theme(legend.position = "none",
+        panel.grid.minor = element_line(linewidth = 0.25),
+        axis.line.x = element_blank(), axis.line.y = element_blank()
+        ) +
+  panel_border(color = "black", size = 0.7)
+
 
 # stats plots settings
-points_color <- TA_raw$fill
-names(points_color) <- TA_raw$class
-points_labels <- TA_raw$name
-names(points_labels) <- TA_raw$class
+points_color <- TA$fill
+names(points_color) <- TA$class
+points_labels <- TA$name
+names(points_labels) <- TA$class
 # make plot with mean values for each band and class
 TD_class_mean %>% 
-  mutate(class = factor(class, levels = TA_raw$class)) %>% 
+  mutate(class = factor(class, levels = TA$class)) %>% 
   filter(class %in% c(1,10)) %>%
   # filter(str_detect(band,"p50")) %>% 
   ggplot() +
@@ -185,7 +210,7 @@ TD_class_mean %>%
   theme(axis.text.x = element_text(angle = 90))
 # make plot with values for each band and class
 TD_class %>% 
-  mutate(class = factor(class, levels = TA_raw$class)) %>% 
+  mutate(class = factor(class, levels = TA$class)) %>% 
   filter(class %in% c(1,10)) %>%
   # filter(class %in% c(3,18)) %>%
   # filter(class %in% c(3,11)) %>%
