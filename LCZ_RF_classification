@@ -3,7 +3,8 @@ Name         : Random Forest Classification of Local Climate Zones
 Description  : This code classifies Local Climate Zones (LCZ) in the Metropolitan 
 Region of Sao Paulo using Random Forest and in the Google Earth Engine (GEE).
 Written by   : Rodrigo Lustosa
-T. areas by  : Bruno Bertoni, Rodrigo Lustosa and Thaís Andrade da Silva
+T. areas by  : Rodrigo Lustosa
+TA revised by: Rodrigo Lustosa, Thaís Andrade da Silva, and Bruno Bertoni
 Writing date : 3 Apr 2023
 */
 
