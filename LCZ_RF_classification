@@ -656,4 +656,11 @@ Export.image.toDrive({
   region: roi,
   folder: 'output_gee_lcz'
 });
+Export.image.toDrive({
+  image: LCZprobability,
+  description: 'LCZprobability',
+  scale: 100,
+  region: roi,
+  folder: 'output_gee_lcz'
+});
 // --------------------------------------------------------------------------------
