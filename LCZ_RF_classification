@@ -180,8 +180,8 @@ var s2_image_mean_r = s2_image_mean
     scale: final_resolution
 });
 s2_image_r = s2_image_r.addBands(s2_image_mean_r);
-s2_image_r_region = s2_image_r
-  .updateMask(ee.Image.constant(1).clip(ee.Geometry(region)).mask());
+var s2_image_r_region = s2_image_r
+  .updateMask(ee.Image.constant(1).clip(ee.Geometry(roi)).mask());
 // --------------------------------------------------------------------------------
   
 // EXTRACT DATA FROM IMAGES -------------------------------------------------------
