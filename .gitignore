@@ -3,6 +3,6 @@
 *.Rhistory
 *.RData
 *.Ruserdata
-statistical_analyzes/data/
-statistical_analyzes/plots/
+statistical_analysis/data/
+statistical_analysis/plots/
 .Rproj.user
