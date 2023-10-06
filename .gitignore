@@ -3,7 +3,6 @@
 *.Rhistory
 *.RData
 *.Ruserdata
-*.tif
-*.png
-*.csv
+statistical_analyzes/data/
+statistical_analyzes/plots/
 .Rproj.user

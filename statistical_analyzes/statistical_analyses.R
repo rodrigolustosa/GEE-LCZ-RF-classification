@@ -1,8 +1,8 @@
 # ---------------------------------------------------------------------------- #
-# Name         : 
-# Description  : 
+# Name         : Statistical Analysis
+# Description  : Support code for tidying and plotting GEE output
 # Written by   : Rodrigo Lustosa
-# Writing date :  5 May 2023 21:06 (GMT -03)
+# Writing date : 5 May 2023 21:06 (GMT -03)
 # ---------------------------------------------------------------------------- #
 
 # initialization ----------------------------------------------------------
@@ -14,9 +14,9 @@ library(stringr)
 library(cowplot)
 
 # directory and file names
-file_CM <- "raw_confusion_matrix.csv"
-file_TD <- "training_data.csv"
-file_TA <- "training_areas.csv"
+file_CM <- "data/raw_confusion_matrix.csv"
+file_TD <- "data/training_data.csv"
+file_TA <- "data/training_areas.csv"
 
 
 # read files --------------------------------------------------------------
@@ -166,7 +166,7 @@ plot <- accuracies %>%
   panel_border(color = "black", size = 0.7)
 # print and save
 print(plot)
-ggsave("boxplot.png",plot, width = 8.6, height = 4.8, units = "cm")
+ggsave("plots/boxplot.png",plot, width = 8.6, height = 4.8, units = "cm")
 # ggsave("boxplot.png",plot, width = 16, height = 9, units = "cm")
 
 # colplot settings
@@ -191,7 +191,7 @@ plot <- n_TA %>%
   panel_border(color = "black", size = 0.7)
 # print and save
 print(plot)
-ggsave("histogram.png",plot, width = 8.6, height = 4.8, units = "cm")
+ggsave("plots/histogram.png",plot, width = 8.6, height = 4.8, units = "cm")
 
 # stats plots settings
 points_color <- TA$fill
