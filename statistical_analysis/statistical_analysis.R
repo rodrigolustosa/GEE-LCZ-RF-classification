@@ -7,7 +7,13 @@
 
 # initialization ----------------------------------------------------------
 
-# packages
+# map packages (only to plot LCZ classification)
+library(fields)
+library(raster)
+library(geobr)
+library(sf)
+
+# stat packages (for boxplot, histogram etc)
 library(tidyverse)
 library(caret)
 library(stringr)
@@ -17,6 +23,7 @@ library(cowplot)
 file_CM <- "data/raw_confusion_matrix.csv"
 file_TD <- "data/training_data.csv"
 file_TA <- "data/training_areas.csv"
+file_LCZ <- "data/LCZ.tif"
 
 
 # read files --------------------------------------------------------------
@@ -27,6 +34,14 @@ CM_raw <- read_csv(file_CM)
 TD_raw <- read_csv(file_TD)
 # raw training areas and properties
 TA_raw <- read_csv(file_TA)
+# LCZ data
+dados_LCZ <- brick(file_LCZ)
+
+# Brasil contour
+brasil_latlon <- read_country(year = 2010)
+# RMSP contour
+RMSP_latlon <- read_immediate_region(350001, year = 2019) 
+
 
 # extract data ------------------------------------------------------------
 
@@ -224,3 +239,66 @@ TD_class %>%
   theme_minimal_hgrid() +
   panel_border(color = "black") +
   theme(axis.text.x = element_text(angle = 90))
+
+
+# LCZ plot ----------------------------------------------------------------
+
+# latitude/longitude to Landsat projection
+brasil <- st_transform(brasil_latlon,crs(dados_LCZ))
+RMSP   <- st_transform(RMSP_latlon  ,crs(dados_LCZ))
+
+# image dimensions (inches)
+wdh <- 16/2.54
+hgt <- 11.6/2.54
+
+n_classes <- nrow(TA)
+# color labels (LCZs)
+names_plot <- sapply(str_split(TA$name,"_"),\(x){
+  if(length(x) == 1) return(bquote(.(x)))
+  else return(bquote(.(x[1])[.(x[2])]))
+})
+names_plot <- as.expression(names_plot)
+# data values
+breaks <- arrange(TA, class)$class - 0.5
+breaks <- c(breaks, max(breaks) + 1)
+# LCZ colors 
+LCZ.colors <- arrange(TA, class)$fill
+
+# plot LCZ
+# raster to matrix
+ext_prov  <- extent(dados_LCZ)
+dimensoes <- dim(dados_LCZ)
+mapa_prov <- values(dados_LCZ)
+mapa_prov <- matrix(mapa_prov,dimensoes[2],dimensoes[1])[,dimensoes[1]:1]
+# regular grid
+lat <- seq(ext_prov[3],ext_prov[4],length.out = dimensoes[1] + 1)
+lon <- seq(ext_prov[1],ext_prov[2],length.out = dimensoes[2] + 1)
+
+# open plot
+png("plots/RMSP_LCZ.png", width = wdh, height = hgt, units = "in", res = 800)
+# plot structure
+imagePlot(z=matrix(0),asp = 1,
+          x=c(ext_prov[1],ext_prov[2]),
+          y=c(ext_prov[3],ext_prov[4]),
+          xlim = c(ext_prov[1],ext_prov[2]), 
+          ylim = c(ext_prov[3],ext_prov[4]),
+          main = "Classes LCZ - RMSP",
+          xlab = "Leste-Oeste",ylab="Norte-Sul", 
+          col = TA$fill,
+          breaks = seq(0.5,n_classes + 0.5,1),
+          axis.args = list(at = 1:n_classes,labels = names_plot)
+)
+# background
+image(z=matrix(0),add=TRUE,col="#bdecff")
+# Brasil contour
+plot(brasil, col = "#dedede",add = TRUE) #preencher continente com cinza
+# plot data
+image(z=mapa_prov,x=lon,y=lat,breaks = breaks, col = LCZ.colors, add=T, 
+      useRaster = TRUE)
+# plot RMSP
+plot(RMSP$geom, add = TRUE, lwd = 2)
+# close plot
+box()
+dev.off()
+
+# ---------------------------------------------------------------------------- #
